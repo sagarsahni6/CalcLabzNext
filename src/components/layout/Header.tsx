@@ -87,7 +87,7 @@ export default function Header() {
         <Icon name="fa-search" className="search-icon-inside" />
         <input
           type="text"
-          placeholder="Search 300+ calculators... (Ctrl+K)"
+          placeholder="Search 319 calculators... (Ctrl+K)"
           readOnly
           style={{ cursor: 'pointer' }}
           aria-label="Search calculators"

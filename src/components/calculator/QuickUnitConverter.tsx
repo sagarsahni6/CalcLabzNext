@@ -28,30 +28,26 @@ export default function QuickUnitConverter() {
 
   const unitKeys = useMemo(() => getUnitKeys(category), [category]);
 
-  // Default fromUnit when category changes
-  useMemo(() => {
-    const keys = getUnitKeys(category);
-    if (keys.length > 0 && !keys.includes(fromUnit)) {
-      setFromUnit(keys[0]);
-    }
-  }, [category]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Effective from-unit: fall back to the category's first unit when the
+  // stored selection belongs to another category (derived, no setState).
+  const effectiveFromUnit = unitKeys.includes(fromUnit) ? fromUnit : (unitKeys[0] || '');
 
   const numValue = parseFloat(inputValue) || 0;
 
   const conversions = useMemo(() => {
-    if (!numValue || !fromUnit) return [];
+    if (!numValue || !effectiveFromUnit) return [];
     return unitKeys
-      .filter((u) => u !== fromUnit)
+      .filter((u) => u !== effectiveFromUnit)
       .map((toUnit) => {
         try {
-          const converted = convert(numValue, fromUnit, toUnit);
+          const converted = convert(numValue, effectiveFromUnit, toUnit);
           return { unit: toUnit, value: converted, formatted: formatWithUnit(converted, toUnit) };
         } catch {
           return null;
         }
       })
       .filter(Boolean) as { unit: string; value: number; formatted: string }[];
-  }, [numValue, fromUnit, unitKeys]);
+  }, [numValue, effectiveFromUnit, unitKeys]);
 
   return (
     <div style={{
@@ -131,7 +127,7 @@ export default function QuickUnitConverter() {
               aria-label="Value to convert"
             />
             <select
-              value={fromUnit}
+              value={effectiveFromUnit}
               onChange={(e) => setFromUnit(e.target.value)}
               style={{
                 padding: '10px 12px',

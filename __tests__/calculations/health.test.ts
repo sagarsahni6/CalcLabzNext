@@ -30,7 +30,7 @@ describe('BMI Calculator', () => {
     const result = calcBMI({ height: 170, weight: 90 });
     const bmi = parseFloat(String(result.main.value));
     expect(bmi).toBeCloseTo(31.1, 1);
-    const whoCat = result.secondary![0].value;
+    const whoCat = result.secondary![1].value;
     expect(whoCat).toContain('Obese');
   });
 
@@ -38,14 +38,14 @@ describe('BMI Calculator', () => {
     const result = calcBMI({ height: 170, weight: 50 });
     const bmi = parseFloat(String(result.main.value));
     expect(bmi).toBeCloseTo(17.3, 1);
-    const whoCat = result.secondary![0].value;
+    const whoCat = result.secondary![1].value;
     expect(whoCat).toContain('Underweight');
   });
 
   test('includes Asian BMI category', () => {
     const result = calcBMI({ height: 170, weight: 70 });
     const labels = result.secondary!.map(s => s.label);
-    expect(labels).toContain('Category (Asian)');
+    expect(labels).toContain('Category (Asian/Indian)');
   });
 
   test('BMI 24 is Normal by WHO but may be Overweight by Asian standards', () => {
@@ -54,8 +54,8 @@ describe('BMI Calculator', () => {
     const result = calcBMI({ height: 170, weight: 69.4 });
     const bmi = parseFloat(String(result.main.value));
     expect(bmi).toBeCloseTo(24.0, 0);
-    const whoCat = String(result.secondary![0].value);
-    const asianCat = String(result.secondary![1].value);
+    const asianCat = String(result.secondary![0].value);
+    const whoCat = String(result.secondary![1].value);
     expect(whoCat).toContain('Normal');
     expect(asianCat).toContain('Overweight');
   });
@@ -225,7 +225,7 @@ describe('Heart Rate Calculator', () => {
 
   test('includes all 5 training zones', () => {
     const result = calcHeartRate({ age: 30, resting: 70 });
-    expect(result.secondary!.length).toBe(5);
+    expect(result.secondary!.length).toBe(7); // 5 zones + Tanaka MHR + heart-rate reserve
     expect(result.secondary![0].label).toContain('Zone 1');
     expect(result.secondary![4].label).toContain('Zone 5');
   });

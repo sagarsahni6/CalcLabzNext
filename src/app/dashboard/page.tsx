@@ -379,7 +379,7 @@ export default function DashboardPage() {
                         </div>
                       )}
                       <div style={{ fontSize: '0.72rem', color: 'var(--fg-muted)', marginTop: '4px' }}>
-                        {new Date(h.ts).toLocaleString()}
+                        {new Date(h.ts).toLocaleString('en-IN')}
                       </div>
                     </div>
                     {h.result && (

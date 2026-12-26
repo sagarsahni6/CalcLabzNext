@@ -8,7 +8,7 @@ export default function Footer() {
         <div>
           <h4>Calc Labz</h4>
           <p className="footer-desc">
-            300+ free online calculators for finance, health, math, education, engineering &amp; more.
+            319 free online calculators for finance, health, math, education, engineering &amp; more.
             Instant results, no signup, works offline as a PWA.
           </p>
           <div className="footer-links" style={{ marginTop: '12px' }}>

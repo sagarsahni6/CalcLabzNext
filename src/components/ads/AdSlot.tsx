@@ -1,31 +1,61 @@
+'use client';
+
 /* ═══════════════════════════════════════════════════
-   Calc Labz — Ad Slot Placeholder Component
-   CLS-safe ad container with reserved space.
-   Prevents layout shift when ad scripts load later.
+   Calc Labz — AdSense manual ad unit (config-driven)
+
+   Renders NOTHING unless BOTH are true:
+   1. NEXT_PUBLIC_ADSENSE_SLOT is set to a real slot ID from the
+      AdSense dashboard (empty default = no manual units, no empty
+      ad spaces, no invented slot IDs), and
+   2. the user has accepted cookie consent (the AdSense script is
+      only loaded after accept — see ConsentBanner).
    ═══════════════════════════════════════════════════ */
 
-interface AdSlotProps {
-  /**
-   * Ad zone identifier — maps to CSS class for sizing:
-   * - 'header' → below breadcrumb, above calculator (90px)
-   * - 'results' → between results and related calcs (250px)
-   * - 'sidebar' → right column desktop only (600px, sticky)
-   * - 'footer' → above site footer (90px)
-   * - 'blog-mid' → mid-article in blog posts (250px)
-   */
-  zone: 'header' | 'results' | 'sidebar' | 'footer' | 'blog-mid';
+import { useEffect, useRef, useState } from 'react';
+import { clientEnv } from '@/lib/env';
+import { CONSENT_EVENT } from '@/components/layout/ConsentBanner';
 
-  /** Optional unique ID for targeting specific ad units */
+interface AdSlotProps {
+  zone: 'header' | 'results' | 'sidebar' | 'footer' | 'blog-mid';
   id?: string;
 }
 
-/**
- * CLS-safe ad placeholder.
- * Renders a min-height container that reserves space for ad scripts.
- * Ad scripts (e.g. AdSense) should be loaded after LCP and target
- * these containers by their data-ad-zone attribute.
- */
+declare global {
+  interface Window {
+    adsbygoogle?: Record<string, unknown>[];
+  }
+}
+
 export default function AdSlot({ zone, id }: AdSlotProps) {
+  const slot = clientEnv.ADSENSE_SLOT;
+  const [consented, setConsented] = useState(false);
+  const pushed = useRef(false);
+
+  useEffect(() => {
+    const check = () => {
+      try {
+        setConsented(localStorage.getItem('calclabz_consent') === 'accepted');
+      } catch {
+        setConsented(false);
+      }
+    };
+    check();
+    window.addEventListener(CONSENT_EVENT, check);
+    return () => window.removeEventListener(CONSENT_EVENT, check);
+  }, []);
+
+  useEffect(() => {
+    if (!slot || !consented || pushed.current) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+      pushed.current = true;
+    } catch {
+      /* AdSense script not ready — unit stays empty, page unaffected */
+    }
+  }, [slot, consented]);
+
+  if (!slot || !consented) return null;
+
   return (
     <div
       className={`ad-slot ad-slot-${zone}`}
@@ -34,7 +64,14 @@ export default function AdSlot({ zone, id }: AdSlotProps) {
       role="complementary"
       aria-label="Advertisement"
     >
-      {/* Ad content will be injected here by ad scripts after LCP */}
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block' }}
+        data-ad-client={clientEnv.ADSENSE_ID}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
     </div>
   );
 }

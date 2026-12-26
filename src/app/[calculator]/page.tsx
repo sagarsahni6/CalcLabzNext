@@ -4,6 +4,7 @@ import { DB, findCalcBySlug, getAllCalculatorSlugs, getRegistryEntry, getSlugFor
 import { CATEGORY_META, CalculatorCategory } from '@/types/calculator';
 import { BLOG_POSTS } from '@/data/blog-db';
 import CalculatorWidget from '@/components/calculator/CalculatorWidget';
+import AdSlot from '@/components/ads/AdSlot';
 import FavoriteToggle from '@/components/calculator/FavoriteToggle';
 import CalculatorTabs from '@/components/calculator/CalculatorTabs';
 import Link from 'next/link';
@@ -370,7 +371,7 @@ export default async function CalculatorPage({
             <Icon name="fa-calculator" /> Standard Formula
           </span>
           <span className="badge-updated">
-            <Icon name="fa-clock" /> Updated 2026
+            <Icon name="fa-clock" /> Updated Dec 2026
           </span>
         </div>
 
@@ -382,6 +383,8 @@ export default async function CalculatorPage({
               {/* Tab 1: Calculator Widget */}
               <div data-tab="calc">
                 <CalculatorWidget calcId={calcId} inputs={calc.inputs} tips={calc.tips} />
+                {/* Manual AdSense unit — renders nothing until NEXT_PUBLIC_ADSENSE_SLOT is set + consent accepted */}
+                <AdSlot zone="results" />
               </div>
 
 

@@ -199,6 +199,13 @@ export default function CalculatorWidget({ calcId, inputs, tips }: CalculatorWid
     try {
       setCalcError(null);
       const res = calcFn(values);
+      const bad = [res.main?.value, ...(res.secondary || []).map((s) => s.value)]
+        .some((val) => typeof val === 'string' && /(^|[^a-zA-Z])(NaN|Infinity|-Infinity)([^a-zA-Z]|$)/.test(val));
+      if (bad) {
+        setCalcError('Please check your inputs — that combination has no valid result.');
+        setResult(null);
+        return;
+      }
       setResult(res);
 
       // Save to localStorage history using utility
@@ -328,6 +335,8 @@ export default function CalculatorWidget({ calcId, inputs, tips }: CalculatorWid
                   <select
                     id={`inp_${inp.id}`}
                     value={values[inp.id] as string}
+                    aria-invalid={!!errors[inp.id]}
+                    aria-describedby={errors[inp.id] ? `err_${inp.id}` : undefined}
                     onChange={(e) => handleChange(inp.id, e.target.value, 'select')}
                   >
                     {inp.options?.map((opt) => (
@@ -339,6 +348,8 @@ export default function CalculatorWidget({ calcId, inputs, tips }: CalculatorWid
                     type="text"
                     id={`inp_${inp.id}`}
                     value={values[inp.id] as string}
+                    aria-invalid={!!errors[inp.id]}
+                    aria-describedby={errors[inp.id] ? `err_${inp.id}` : undefined}
                     onChange={(e) => handleChange(inp.id, e.target.value, 'text')}
                   />
                 ) : inp.type === 'date' ? (
@@ -353,9 +364,14 @@ export default function CalculatorWidget({ calcId, inputs, tips }: CalculatorWid
                     {inp.prefix && <span className="inp-pfx">{inp.prefix}</span>}
                     <input
                       type="number"
+                      inputMode="decimal"
                       id={`inp_${inp.id}`}
                       value={values[inp.id]}
                       step="any"
+                      min={inp.min}
+                      max={inp.max}
+                      aria-invalid={!!errors[inp.id]}
+                      aria-describedby={errors[inp.id] ? `err_${inp.id}` : undefined}
                       onChange={(e) => handleChange(inp.id, e.target.value)}
                     />
                     {inp.suffix && <span className="inp-sfx">{inp.suffix}</span>}
@@ -387,6 +403,7 @@ export default function CalculatorWidget({ calcId, inputs, tips }: CalculatorWid
                   </div>
                   <input
                     type="range"
+                    aria-label={`${inp.label} slider`}
                     min={range.min}
                     max={range.max}
                     step={range.step}
@@ -409,7 +426,7 @@ export default function CalculatorWidget({ calcId, inputs, tips }: CalculatorWid
                 </div>
               )}
 
-              {errors[inp.id] && <div className="inp-error">{errors[inp.id]}</div>}
+              {errors[inp.id] && <div className="inp-error" id={`err_${inp.id}`} role="alert">{errors[inp.id]}</div>}
             </div>
           );
         })}
@@ -549,6 +566,14 @@ export default function CalculatorWidget({ calcId, inputs, tips }: CalculatorWid
               <QuickUnitConverter />
             )}
           </div>
+        </div>
+      )}
+
+      {/* Sticky mobile result bar — main result stays visible while scrolling inputs */}
+      {result?.main && (
+        <div className="sticky-result-bar" aria-hidden="true">
+          <span className="sticky-result-label">{result.main.label}</span>
+          <span className="sticky-result-value">{result.main.value}</span>
         </div>
       )}
 

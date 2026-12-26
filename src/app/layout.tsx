@@ -40,8 +40,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 
 export const metadata: Metadata = {
-  title: 'Calc Labz — 300+ Free Online Calculators | EMI, SIP, GST, BMI & More',
-  description: 'Free online calculators for EMI, SIP, GST, BMI, income tax and 300+ more. Instant results, no signup, works offline as a PWA.',
+  title: 'Calc Labz — 319 Free Online Calculators | EMI, SIP, GST, BMI & More',
+  description: 'Free online calculators for EMI, SIP, GST, BMI, income tax — 319 calculators in total. Instant results, no signup, works offline as a PWA.',
   metadataBase: new URL('https://calclabz.com'),
   robots: {
     index: true,
@@ -51,8 +51,8 @@ export const metadata: Metadata = {
     'max-video-preview': -1,
   },
   openGraph: {
-    title: 'Calc Labz — 300+ Free Online Calculators',
-    description: 'Free online calculators for EMI, SIP, GST, BMI, income tax and 300+ more. Instant results, no signup.',
+    title: 'Calc Labz — 319 Free Online Calculators',
+    description: 'Free online calculators for EMI, SIP, GST, BMI, income tax — 319 calculators in total. Instant results, no signup.',
     url: 'https://calclabz.com',
     siteName: 'Calc Labz',
     type: 'website',
@@ -60,8 +60,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Calc Labz — 300+ Free Online Calculators',
-    description: 'Free calculators for EMI, SIP, GST, BMI, income tax and 300+ more.',
+    title: 'Calc Labz — 319 Free Online Calculators',
+    description: 'Free calculators for EMI, SIP, GST, BMI, income tax — 319 calculators in total.',
     site: '@calclabz',
     creator: '@calclabz',
   },

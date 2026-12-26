@@ -123,10 +123,12 @@ describe('GST Calculator', () => {
     expect(sgst).toBe(90);
   });
 
-  test('IGST = total GST', () => {
-    const result = calcGST({ net: 1000, rate: '18' });
-    const igst = numericValue(result.secondary![4].value);
+  test('IGST = total GST (inter-state only; intra-state shows CGST+SGST)', () => {
+    const inter = calcGST({ net: 1000, rate: '18', supply: 'Inter-state (IGST)' });
+    const igst = numericValue(inter.secondary!.find(s => s.label.startsWith('IGST'))!.value);
     expect(igst).toBe(180);
+    const intra = calcGST({ net: 1000, rate: '18' });
+    expect(intra.secondary!.some(s => s.label.startsWith('IGST'))).toBe(false);
   });
 
   test('5% GST rate', () => {

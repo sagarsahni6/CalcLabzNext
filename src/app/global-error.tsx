@@ -86,6 +86,7 @@ export default function RootError({ error, reset }: GlobalErrorProps) {
             >
               ↻ Refresh Page
             </button>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- global error boundary must not depend on the router */}
             <a
               href="/"
               style={{

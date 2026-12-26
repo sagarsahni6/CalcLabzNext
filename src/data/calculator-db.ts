@@ -283,6 +283,8 @@ export const DB: Record<string, CalculatorDefinition> = {
     icon: 'fa-file-invoice', cat: 'finance' as CalculatorCategory, badge: 'Popular',
     inputs: [
       { id: 'net', label: 'Net Amount (Pre-GST)', default: 1000, prefix: '₹' },
+      { id: 'rate', label: 'GST Rate', default: '18', type: 'select', options: ['0', '5', '12', '18', '28'] },
+      { id: 'supply', label: 'Supply Type', default: 'Intra-state (CGST + SGST)', type: 'select', options: ['Intra-state (CGST + SGST)', 'Inter-state (IGST)'] },
     ],
     calc: calcGST,
   },
@@ -291,6 +293,8 @@ export const DB: Record<string, CalculatorDefinition> = {
     icon: 'fa-file-invoice-dollar', cat: 'finance' as CalculatorCategory,
     inputs: [
       { id: 'gross', label: 'GST-Inclusive Amount (MRP)', default: 1180, prefix: '₹' },
+      { id: 'rate', label: 'GST Rate', default: '18', type: 'select', options: ['0', '5', '12', '18', '28'] },
+      { id: 'supply', label: 'Supply Type', default: 'Intra-state (CGST + SGST)', type: 'select', options: ['Intra-state (CGST + SGST)', 'Inter-state (IGST)'] },
     ],
     calc: calcPreGST,
   },
@@ -301,6 +305,7 @@ export const DB: Record<string, CalculatorDefinition> = {
       { id: 'principal', label: 'Principal', default: 100000, prefix: '₹' },
       { id: 'rate', label: 'Interest Rate', default: 8, suffix: '%' },
       { id: 'time', label: 'Time Period', default: 5, suffix: 'years' },
+      { id: 'compound', label: 'Compounding', default: 'Annually', type: 'select', options: ['Annually', 'Semi-annually', 'Quarterly', 'Monthly', 'Daily'] },
     ],
     calc: calcCompoundInterest,
   },
@@ -315,10 +320,12 @@ export const DB: Record<string, CalculatorDefinition> = {
     calc: calcSimpleInterest,
   },
   incometax: {
-    name: 'Income Tax Calculator', desc: 'New regime FY 2025-26 (India)',
+    name: 'Income Tax Calculator', desc: 'FY 2025-26 new & old regime (India)',
     icon: 'fa-landmark', cat: 'finance' as CalculatorCategory,
     inputs: [
-      { id: 'income', label: 'Annual Income', default: 1200000, prefix: '₹' },
+      { id: 'income', label: 'Annual Income (salary)', default: 1200000, prefix: '₹' },
+      { id: 'regime', label: 'Tax Regime', default: 'New Regime', type: 'select', options: ['New Regime', 'Old Regime'] },
+      { id: 'age', label: 'Age Group (old regime)', default: 'Below 60', type: 'select', options: ['Below 60', '60-80 years', 'Above 80 years'] },
     ],
     calc: calcIncomeTax,
   },

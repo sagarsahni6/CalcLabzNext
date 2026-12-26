@@ -17,7 +17,7 @@ export default function HeroSearchTrigger() {
       }}
     >
       <Icon name="fa-search" />
-      <span>Search 300+ calculators...</span>
+      <span>Search 319 calculators...</span>
       <kbd>Ctrl+K</kbd>
     </div>
   );

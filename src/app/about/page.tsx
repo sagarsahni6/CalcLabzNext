@@ -5,7 +5,7 @@ import JsonLd from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
   title: 'About Calc Labz — Our Mission, Team & Methodology',
-  description: 'Learn about Calc Labz, the team behind 300+ free online calculators, our editorial standards, and how we ensure accuracy in every calculation.',
+  description: 'Learn about Calc Labz, the team behind 319 free online calculators, our editorial standards, and how we ensure accuracy in every calculation.',
   alternates: {
     canonical: 'https://calclabz.com/about',
   },
@@ -16,7 +16,7 @@ export default function AboutPage() {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
     name: 'About Calc Labz',
-    description: 'Learn about Calc Labz, the team behind 300+ free online calculators, our editorial standards, and how we ensure accuracy.',
+    description: 'Learn about Calc Labz, the team behind 319 free online calculators, our editorial standards, and how we ensure accuracy.',
     url: 'https://calclabz.com/about',
     mainEntity: {
       '@type': 'Organization',
@@ -122,9 +122,9 @@ export default function AboutPage() {
             <div className="about-timeline-item">
               <div className="about-timeline-dot" />
               <div className="about-timeline-year">2026 — Today</div>
-              <div className="about-timeline-title">300+ Calculators & 126 Guides</div>
+              <div className="about-timeline-title">319 Calculators & 126 Guides</div>
               <div className="about-timeline-desc">
-                Reached 300+ calculators across 10 categories, with 126 in-depth articles. Dark mode, dashboard, and personalized features launched.
+                Reached 319 calculators across 11 categories, with 126 in-depth articles. Dark mode, dashboard, and personalized features launched.
               </div>
             </div>
           </div>

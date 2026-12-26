@@ -14,12 +14,12 @@ export const calcDateDiff: CalcFunction = (v) => {
   if (d < 0) { m--; d += new Date(hi.getFullYear(), hi.getMonth(), 0).getDate(); }
   if (m < 0) { y--; m += 12; }
   return {
-    main: { label: 'Total Days', value: days.toLocaleString() },
+    main: { label: 'Total Days', value: days.toLocaleString('en-IN') },
     secondary: [
       { label: 'Weeks', value: Math.floor(days / 7) + ' weeks, ' + (days % 7) + ' days' },
       { label: 'Years/Months/Days', value: `${y}y ${m}m ${d}d` },
-      { label: 'Business Days (approx)', value: Math.round(days * 5 / 7).toLocaleString() },
-      { label: 'Hours', value: (days * 24).toLocaleString() },
+      { label: 'Business Days (approx)', value: Math.round(days * 5 / 7).toLocaleString('en-IN') },
+      { label: 'Hours', value: (days * 24).toLocaleString('en-IN') },
     ],
   };
 };
@@ -28,7 +28,7 @@ export const calcTimeConv: CalcFunction = (v) => {
   const toS: Record<string, number> = { Seconds: 1, Minutes: 60, Hours: 3600, Days: 86400, Weeks: 604800, Months: 2629800, Years: 31557600 };
   const s = (v.val as number) * (toS[v.from as string] || 1);
   return {
-    main: { label: 'Seconds', value: s.toLocaleString() },
+    main: { label: 'Seconds', value: s.toLocaleString('en-IN') },
     secondary: Object.entries(toS).filter(([k]) => k !== v.from && k !== 'Seconds').map(([k, f]) => ({ label: k, value: (s / f).toFixed(4) })),
   };
 };
@@ -40,10 +40,10 @@ export const calcCountdown: CalcFunction = (v) => {
   if (diff < 0) return { main: { label: 'Past Event', value: 'Event already occurred' } };
   const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
   return {
-    main: { label: 'Days Remaining', value: d.toLocaleString() },
+    main: { label: 'Days Remaining', value: d.toLocaleString('en-IN') },
     secondary: [
-      { label: 'Hours Remaining', value: (d * 24 + h).toLocaleString() },
-      { label: 'Minutes Remaining', value: ((d * 24 + h) * 60 + m).toLocaleString() },
+      { label: 'Hours Remaining', value: (d * 24 + h).toLocaleString('en-IN') },
+      { label: 'Minutes Remaining', value: ((d * 24 + h) * 60 + m).toLocaleString('en-IN') },
       { label: 'Exact', value: `${d}d ${h}h ${m}m ${s}s` },
     ],
   };
@@ -79,7 +79,7 @@ export const calcWorkingDays: CalcFunction = (v) => {
   const net = Math.max(0, workDays - (v.holidays as number));
   const totalDays = Math.floor((b.getTime() - a.getTime()) / 86400000) + 1;
   return {
-    main: { label: 'Working Days', value: net.toLocaleString() },
+    main: { label: 'Working Days', value: net.toLocaleString('en-IN') },
     secondary: [
       { label: 'Total Calendar Days', value: String(totalDays) },
       { label: 'Weekend Days', value: String(totalDays - workDays) },
@@ -122,13 +122,13 @@ export const calcRetirementDate: CalcFunction = (v) => {
   const remMonths = Math.floor((daysLeft - yearsLeft * 365.25) / 30.44);
   const workingDaysLeft = Math.round(daysLeft * 5 / 7) - Math.round(yearsLeft * 15);
   return {
-    main: { label: 'Days to Retirement', value: daysLeft.toLocaleString() + ' days' },
+    main: { label: 'Days to Retirement', value: daysLeft.toLocaleString('en-IN') + ' days' },
     secondary: [
       { label: 'Retirement Date', value: retireDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) },
       { label: 'Falls on', value: retireDate.toLocaleDateString('en-IN', { weekday: 'long' }) },
       { label: 'Time Remaining', value: yearsLeft + 'y ' + remMonths + 'm' },
-      { label: 'Working Days Left (est.)', value: workingDaysLeft.toLocaleString() },
-      { label: 'Weekends Until Then', value: Math.round(daysLeft * 2 / 7).toLocaleString() },
+      { label: 'Working Days Left (est.)', value: workingDaysLeft.toLocaleString('en-IN') },
+      { label: 'Weekends Until Then', value: Math.round(daysLeft * 2 / 7).toLocaleString('en-IN') },
       { label: 'Retirement Age', value: retireAge + ' years' },
       { label: 'Current Age', value: Math.floor((today.getTime() - dob.getTime()) / 31557600000) + ' years' },
     ],
@@ -157,10 +157,10 @@ export const calcAgeUnits: CalcFunction = (v) => {
   return {
     main: { label: 'Your Age', value: y + 'y ' + m + 'm ' + d + 'd' },
     secondary: [
-      { label: 'Total Days', value: totalDays.toLocaleString() + ' days' },
-      { label: 'Total Hours', value: totalHours.toLocaleString() + ' hours' },
-      { label: 'Total Minutes', value: totalMinutes.toLocaleString() + ' minutes' },
-      { label: 'Total Weeks', value: totalWeeks.toLocaleString() + ' weeks' },
+      { label: 'Total Days', value: totalDays.toLocaleString('en-IN') + ' days' },
+      { label: 'Total Hours', value: totalHours.toLocaleString('en-IN') + ' hours' },
+      { label: 'Total Minutes', value: totalMinutes.toLocaleString('en-IN') + ' minutes' },
+      { label: 'Total Weeks', value: totalWeeks.toLocaleString('en-IN') + ' weeks' },
       { label: 'Next Birthday In', value: daysToB === 0 ? '[*] Today!' : daysToB + ' days' },
       { label: 'Born On', value: dob.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) },
     ],
@@ -263,7 +263,7 @@ export const calcDateAdd: CalcFunction = (v) => {
   const diffDays = Math.round(Math.abs(resultDate.getTime() - startDate.getTime()) / 86400000);
   const approxWorkDays = Math.round(diffDays * 5 / 7);
 
-  function startDateVal(val: any) {
+  function startDateVal(val: unknown) {
     return typeof val === 'string' ? val : new Date().toISOString();
   }
 

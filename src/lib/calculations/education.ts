@@ -67,12 +67,12 @@ export const calcEduLoan: CalcFunction = (v) => {
   const totalPaid = emi * repayTenure;
   const totalInterest = totalPaid - loanAmt;
   return {
-    main: { label: "Monthly EMI After Course", value: "₹" + Math.round(emi).toLocaleString() },
+    main: { label: "Monthly EMI After Course", value: "₹" + Math.round(emi).toLocaleString('en-IN') },
     secondary: [
-      { label: "Interest During Moratorium", value: "₹" + Math.round(accruedInterest).toLocaleString() },
-      { label: "Principal at Repayment Start", value: "₹" + Math.round(principalAtRepay).toLocaleString() },
-      { label: "Total Interest Paid", value: "₹" + Math.round(totalInterest).toLocaleString() },
-      { label: "Total Amount Paid", value: "₹" + Math.round(totalPaid).toLocaleString() },
+      { label: "Interest During Moratorium", value: "₹" + Math.round(accruedInterest).toLocaleString('en-IN') },
+      { label: "Principal at Repayment Start", value: "₹" + Math.round(principalAtRepay).toLocaleString('en-IN') },
+      { label: "Total Interest Paid", value: "₹" + Math.round(totalInterest).toLocaleString('en-IN') },
+      { label: "Total Amount Paid", value: "₹" + Math.round(totalPaid).toLocaleString('en-IN') },
       { label: "Total Duration", value: (moratorium + repayTenure) + " months" }
     ]
   };
@@ -115,13 +115,13 @@ export const calcScholarship: CalcFunction = (v) => {
   const emiWithout = emiCalc(loanWithout), emiWith = emiCalc(loanWith);
   const totalWithout = emiWithout * n, totalWith = emiWith * n;
   return {
-    main: { label: "Monthly EMI Saved", value: "₹" + Math.round(emiWithout - emiWith).toLocaleString() },
+    main: { label: "Monthly EMI Saved", value: "₹" + Math.round(emiWithout - emiWith).toLocaleString('en-IN') },
     secondary: [
-      { label: "EMI Without Scholarship", value: "₹" + Math.round(emiWithout).toLocaleString() },
-      { label: "EMI With Scholarship", value: "₹" + Math.round(emiWith).toLocaleString() },
-      { label: "Total Interest Saved", value: "₹" + Math.round(totalWithout - totalWith).toLocaleString() },
-      { label: "Scholarship Value (face)", value: "₹" + scholarAmt.toLocaleString() },
-      { label: "True Scholarship Value", value: "₹" + Math.round(totalWithout - totalWith).toLocaleString() + " (incl. interest)" }
+      { label: "EMI Without Scholarship", value: "₹" + Math.round(emiWithout).toLocaleString('en-IN') },
+      { label: "EMI With Scholarship", value: "₹" + Math.round(emiWith).toLocaleString('en-IN') },
+      { label: "Total Interest Saved", value: "₹" + Math.round(totalWithout - totalWith).toLocaleString('en-IN') },
+      { label: "Scholarship Value (face)", value: "₹" + scholarAmt.toLocaleString('en-IN') },
+      { label: "True Scholarship Value", value: "₹" + Math.round(totalWithout - totalWith).toLocaleString('en-IN') + " (incl. interest)" }
     ]
   };
 };
@@ -196,7 +196,7 @@ export const calcReadingTime: CalcFunction = (v) => {
     main: { label: "Reading Time Left", value: (hrs > 0 ? hrs + "h " : "") + mins + " min" },
     secondary: [
       { label: "Pages Remaining", value: pages + " pages" },
-      { label: "Words Remaining", value: wordsLeft.toLocaleString() + " words" },
+      { label: "Words Remaining", value: wordsLeft.toLocaleString('en-IN') + " words" },
       { label: "At " + dailyPages + " pages/day", value: daysToFinish + " days to finish" },
       { label: "Finish Date", value: finishDate },
       { label: "Reading Speed", value: speed + " wpm" },
@@ -316,10 +316,10 @@ export const calcPercentile: CalcFunction = (v) => {
   return {
     main: { label: "Percentile", value: percentile.toFixed(2) },
     secondary: [
-      { label: "Your Rank (est.)", value: rank.toLocaleString() + " / " + totalCandidates.toLocaleString() },
+      { label: "Your Rank (est.)", value: rank.toLocaleString('en-IN') + " / " + totalCandidates.toLocaleString('en-IN') },
       { label: "Top %", value: topPct.toFixed(2) + "%" },
       { label: "Score %", value: scorePct.toFixed(1) + "%" },
-      { label: "Candidates Below You", value: (totalCandidates - rank).toLocaleString() },
+      { label: "Candidates Below You", value: (totalCandidates - rank).toLocaleString('en-IN') },
       { label: "Better Than", value: percentile.toFixed(1) + "% of candidates" },
       { label: "Note", value: "Percentile ≠ Percentage. 99 percentile = top 1%." }
     ]
@@ -605,9 +605,9 @@ export const calcAbroadCost: CalcFunction = (v) => {
   return {
     main: { label: 'Est. Total Cost (INR)', value: '₹' + Math.round(grandTotalINR).toLocaleString('en-IN') },
     secondary: [
-      { label: `Total Cost (${country})`, value: (currencySymbol[country] || '$') + grandTotalForeign.toLocaleString() },
-      { label: 'Tuition Fees (Total)', value: (currencySymbol[country] || '$') + totalTuition.toLocaleString() },
-      { label: 'Living Expenses (Total)', value: (currencySymbol[country] || '$') + totalLiving.toLocaleString() },
+      { label: `Total Cost (${country})`, value: (currencySymbol[country] || '$') + grandTotalForeign.toLocaleString('en-IN') },
+      { label: 'Tuition Fees (Total)', value: (currencySymbol[country] || '$') + totalTuition.toLocaleString('en-IN') },
+      { label: 'Living Expenses (Total)', value: (currencySymbol[country] || '$') + totalLiving.toLocaleString('en-IN') },
       { label: 'Est. Loan Required (80%)', value: '₹' + Math.round(loanINR).toLocaleString('en-IN') },
       { label: 'Est. Loan EMI (10-yr at 9.5%)', value: '₹' + Math.round(emiINR).toLocaleString('en-IN') + ' / month' },
       { label: 'Exchange Rate Used', value: `1 Unit = ₹${exchangeRate}` },

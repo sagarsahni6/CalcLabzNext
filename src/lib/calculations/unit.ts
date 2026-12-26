@@ -81,7 +81,7 @@ export const calcData: CalcFunction = (v) => {
   const toBit: Record<string,number> = {Bits:1,Bytes:8,Kilobytes:8192,Megabytes:8388608,Gigabytes:8589934592,Terabytes:8796093022208,Petabytes:8796093022208*1024};
   const bits = (v.val as number) * (toBit[v.from as string] || 1);
   return {
-    main: { label: 'Bytes', value: (bits / 8).toLocaleString() },
+    main: { label: 'Bytes', value: (bits / 8).toLocaleString('en-IN') },
     secondary: Object.entries(toBit).filter(([k]) => k !== v.from && k !== 'Bytes').map(([k, f]) => ({ label: k, value: (bits / f).toFixed(6) })),
   };
 };

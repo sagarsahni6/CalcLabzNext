@@ -14,10 +14,10 @@ export const calcEMI: CalcFunction = (v) => {
   const total = emi * n;
   const interest = total - P;
   return {
-    main: { label: 'Monthly EMI', value: '₹' + Math.round(emi).toLocaleString() },
+    main: { label: 'Monthly EMI', value: '₹' + Math.round(emi).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Interest', value: '₹' + Math.round(interest).toLocaleString() },
-      { label: 'Total Payment', value: '₹' + Math.round(total).toLocaleString() },
+      { label: 'Total Interest', value: '₹' + Math.round(interest).toLocaleString('en-IN') },
+      { label: 'Total Payment', value: '₹' + Math.round(total).toLocaleString('en-IN') },
       { label: 'Interest %', value: ((interest / (P || 1)) * 100).toFixed(1) + '%' },
     ],
     chart: {
@@ -58,10 +58,10 @@ export const calcSIP: CalcFunction = (v) => {
   const invested = P * n;
   const returns = FV - invested;
   return {
-    main: { label: 'Future Value', value: '₹' + Math.round(FV).toLocaleString() },
+    main: { label: 'Future Value', value: '₹' + Math.round(FV).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Invested', value: '₹' + invested.toLocaleString() },
-      { label: 'Expected Returns', value: '₹' + Math.round(returns).toLocaleString(), pos: true },
+      { label: 'Total Invested', value: '₹' + invested.toLocaleString('en-IN') },
+      { label: 'Expected Returns', value: '₹' + Math.round(returns).toLocaleString('en-IN'), pos: true },
       { label: 'Return %', value: ((returns / (invested || 1)) * 100).toFixed(1) + '%', pos: true },
     ],
     chart: {
@@ -89,35 +89,51 @@ export const calcSIP: CalcFunction = (v) => {
 
 export const calcGST: CalcFunction = (v) => {
   const net = Number(v.net) || 0;
-  const rate = parseFloat(String(v.rate || '18'));
+  const rate = parseFloat(String(v.rate ?? '18')) || 0;
+  const inter = String(v.supply || 'Intra-state (CGST + SGST)').startsWith('Inter');
   const gst = net * rate / 100;
   const gross = net + gst;
+  // Intra-state supply splits into CGST+SGST; inter-state is IGST only.
+  // Never show both — that invites double-counting the tax.
+  const split = inter
+    ? [{ label: 'IGST (' + rate + '%)', value: '₹' + gst.toFixed(2) }]
+    : [
+        { label: 'CGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
+        { label: 'SGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
+      ];
   return {
     main: { label: 'Gross Amount (with GST)', value: '₹' + gross.toFixed(2) },
     secondary: [
       { label: 'Net Amount (Pre-GST)', value: '₹' + net.toFixed(2) },
       { label: 'Total GST', value: '₹' + gst.toFixed(2) },
-      { label: 'CGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
-      { label: 'SGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
-      { label: 'IGST (' + rate + '%)', value: '₹' + gst.toFixed(2) },
+      ...split,
+      { label: 'Supply Type', value: inter ? 'Inter-state (IGST)' : 'Intra-state (CGST + SGST)' },
     ],
-    chart: { labels: ['Net Amount', 'CGST', 'SGST'], data: [net, gst / 2, gst / 2] }
+    chart: inter
+      ? { labels: ['Net Amount', 'IGST'], data: [net, gst] }
+      : { labels: ['Net Amount', 'CGST', 'SGST'], data: [net, gst / 2, gst / 2] },
   };
 };
 
 export const calcPreGST: CalcFunction = (v) => {
   const gross = Number(v.gross) || 0;
-  const rate = parseFloat(String(v.rate || '18'));
+  const rate = parseFloat(String(v.rate ?? '18')) || 0;
+  const inter = String(v.supply || 'Intra-state (CGST + SGST)').startsWith('Inter');
   const net = gross * 100 / (100 + rate);
   const gst = gross - net;
+  const split = inter
+    ? [{ label: 'IGST (' + rate + '%)', value: '₹' + gst.toFixed(2) }]
+    : [
+        { label: 'CGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
+        { label: 'SGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
+      ];
   return {
     main: { label: 'Pre-GST / Net Price', value: '₹' + net.toFixed(2) },
     secondary: [
       { label: 'GST-Inclusive Price (given)', value: '₹' + gross.toFixed(2) },
       { label: 'GST Amount Included', value: '₹' + gst.toFixed(2) },
-      { label: 'CGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
-      { label: 'SGST (' + rate / 2 + '%)', value: '₹' + (gst / 2).toFixed(2) },
-      { label: 'IGST (' + rate + '%)', value: '₹' + gst.toFixed(2) },
+      ...split,
+      { label: 'Supply Type', value: inter ? 'Inter-state (IGST)' : 'Intra-state (CGST + SGST)' },
     ]
   };
 };
@@ -136,7 +152,7 @@ export const calcCompoundInterest: CalcFunction = (v) => {
     main: { label: 'Compound Interest', value: '₹' + ci.toFixed(2) },
     secondary: [
       { label: 'Total Amount', value: '₹' + amount.toFixed(2) },
-      { label: 'Doubling Time', value: (r === 0 ? 0 : Math.log(2) / Math.log(1 + r / n) / n).toFixed(2) + ' years' },
+      { label: 'Doubling Time', value: r <= 0 ? 'Never at 0%' : (Math.log(2) / Math.log(1 + r / n) / n).toFixed(2) + ' years' },
       { label: 'Growth', value: ((amount / (P || 1) - 1) * 100).toFixed(2) + '%', pos: true },
     ]
   };
@@ -170,7 +186,7 @@ export const calcIncomeTax: CalcFunction = (v) => {
   if (regime === 'New Regime') {
     // Budget 2025-26: Standard deduction ₹75,000, rebate up to ₹12L taxable
     const slabs = [
-      { label: '₹0 - ₹4,0,000', limit: 400000, rate: 0 },
+      { label: '₹0 - ₹4,00,000', limit: 400000, rate: 0 },
       { label: '₹4,00,001 - ₹8,00,000', limit: 400000, rate: 0.05 },
       { label: '₹8,00,001 - ₹12,00,000', limit: 400000, rate: 0.10 },
       { label: '₹12,00,001 - ₹16,00,000', limit: 400000, rate: 0.15 },
@@ -198,8 +214,9 @@ export const calcIncomeTax: CalcFunction = (v) => {
     }
     // Rebate u/s 87A: No tax if taxable income <= ₹12,0,000
     if (taxable <= 1200000) {
+      const rebate = tax;
       tax = 0;
-      tableRows.push(['Rebate u/s 87A', '100%', '—', '-₹' + Math.round(tax).toLocaleString('en-IN')]);
+      tableRows.push(['Rebate u/s 87A', '100%', '—', '-₹' + Math.round(rebate).toLocaleString('en-IN')]);
     } else {
       // Marginal relief: tax payable cannot exceed (taxable income - 12,0,000)
       const marginalRelief = taxable - 1200000;
@@ -215,15 +232,20 @@ export const calcIncomeTax: CalcFunction = (v) => {
     else if (income > 10000000) surcharge = tax * 0.15;  // >1Cr: 15%
     else if (income > 5000000) surcharge = tax * 0.10;   // >50L: 10%
   } else {
+    // Old regime FY2025-26: taxable = income − ₹50,000 standard deduction
+    // (salary assumption, labelled in the result). Slabs then apply with the
+    // age-based basic exemption as the 0% slab width.
     const exempt = age === 'Below 60' ? 250000 : age === '60-80 years' ? 300000 : 500000;
-    taxable = Math.max(0, income - 50000 - exempt);
+    taxable = Math.max(0, income - 50000);
     let rem = taxable;
     const slabs = [
-      { label: '₹0 - ₹2,50,000', limit: 250000, rate: 0.05 },
-      { label: '₹2,50,001 - ₹5,00,000', limit: 500000, rate: 0.20 },
-      { label: 'Above ₹5,00,000', limit: Infinity, rate: 0.30 }
+      { label: '₹0 - ₹' + exempt.toLocaleString('en-IN'), limit: exempt, rate: 0 },
+      ...(exempt < 500000
+        ? [{ label: '₹' + (exempt + 1).toLocaleString('en-IN') + ' - ₹5,00,000', limit: 500000 - exempt, rate: 0.05 }]
+        : []),
+      { label: '₹5,00,001 - ₹10,00,000', limit: 500000, rate: 0.20 },
+      { label: 'Above ₹10,00,000', limit: Infinity, rate: 0.30 },
     ];
-    tableRows.push([`Basic Exemption (${age})`, '0%', '₹' + exempt.toLocaleString('en-IN'), '₹0']);
     for (const slab of slabs) {
       if (rem <= 0) {
         tableRows.push([slab.label, (slab.rate * 100) + '%', '₹0', '₹0']);
@@ -240,10 +262,11 @@ export const calcIncomeTax: CalcFunction = (v) => {
         '₹' + Math.round(chunkTax).toLocaleString('en-IN')
       ]);
     }
-    // Old regime rebate u/s 87A: applies when TOTAL INCOME (not taxable) is up to ₹5L
-    if (income <= 500000) {
-      tax = 0;
-      tableRows.push(['Rebate u/s 87A', '100%', '—', '-₹' + Math.round(tax).toLocaleString('en-IN')]);
+    // Old regime rebate u/s 87A: total income up to ₹5,00,000, capped at ₹12,500
+    if (taxable <= 500000 && tax > 0) {
+      const rebate = Math.min(tax, 12500);
+      tax -= rebate;
+      tableRows.push(['Rebate u/s 87A', '—', '—', '-₹' + Math.round(rebate).toLocaleString('en-IN')]);
     }
     // Surcharge for old regime
     if (income > 50000000) surcharge = tax * 0.37;       // >5Cr: 37%
@@ -266,6 +289,7 @@ export const calcIncomeTax: CalcFunction = (v) => {
       { label: 'Effective Tax Rate', value: (total / (income || 1) * 100).toFixed(2) + '%' },
       { label: 'Monthly Tax Outflow', value: '₹' + Math.round(total / 12).toLocaleString('en-IN') },
       { label: 'Net Monthly Take-Home', value: '₹' + Math.round(takeHome / 12).toLocaleString('en-IN'), pos: true },
+      { label: 'Assumptions', value: (regime === 'New Regime' ? 'FY2025-26 new regime, ₹75,000 std deduction' : 'FY2025-26 old regime, ₹50,000 std deduction') + '; salary income only, excl. surcharge relief/special-rate income/HRA/80C' },
     ],
     chart: {
       labels: ['Net Take-Home', 'Income Tax Paid'],
@@ -298,8 +322,8 @@ export const calcROI: CalcFunction = (v) => {
 
 export const calcPPF: CalcFunction = (v) => {
   const contribution = Number(v.contribution) || 0;
-  const rate = Number(v.rate) || 7.1;
-  const years = Number(v.years) || 15;
+  const rate = v.rate === undefined || v.rate === '' ? 7.1 : Number(v.rate) || 0;
+  const years = v.years === undefined || v.years === '' ? 15 : Math.max(0, Number(v.years) || 0);
   const annualContrib = Math.min(contribution * 12, 150000); // PPF max ₹1.5L/year
   const r = rate / 100;
   // PPF compounds annually on the running balance (not annuity formula)
@@ -315,13 +339,13 @@ export const calcPPF: CalcFunction = (v) => {
   const invested = annualContrib * years;
   const interest = balance - invested;
   return {
-    main: { label: 'Maturity Amount', value: '₹' + Math.round(balance).toLocaleString() },
+    main: { label: 'Maturity Amount', value: '₹' + Math.round(balance).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Invested', value: '₹' + Math.round(invested).toLocaleString() },
-      { label: 'Interest Earned', value: '₹' + Math.round(interest).toLocaleString(), pos: true },
+      { label: 'Total Invested', value: '₹' + Math.round(invested).toLocaleString('en-IN') },
+      { label: 'Interest Earned', value: '₹' + Math.round(interest).toLocaleString('en-IN'), pos: true },
       { label: 'Effective Yield', value: (interest / (invested || 1) * 100).toFixed(2) + '%' },
-      { label: 'Annual Contribution', value: '₹' + annualContrib.toLocaleString() + (contribution * 12 > 150000 ? ' (capped at ₹1.5L)' : '') },
-      { label: 'Tax Benefit (80C)', value: '₹' + Math.min(annualContrib, 150000).toLocaleString() + '/yr' },
+      { label: 'Annual Contribution', value: '₹' + annualContrib.toLocaleString('en-IN') + (contribution * 12 > 150000 ? ' (capped at ₹1.5L)' : '') },
+      { label: 'Tax Benefit (80C)', value: '₹' + Math.min(annualContrib, 150000).toLocaleString('en-IN') + '/yr' },
     ],
     chart: {
       a: Math.round(invested), b: Math.round(interest), lA: 'Invested', lB: 'Interest',
@@ -425,10 +449,10 @@ export const calcMortgage: CalcFunction = (v) => {
   const pmt = r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
   const total = pmt * n, interest = total - P;
   return {
-    main: { label: 'Monthly Payment', value: '₹' + Math.round(pmt).toLocaleString() },
+    main: { label: 'Monthly Payment', value: '₹' + Math.round(pmt).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Interest', value: '₹' + Math.round(interest).toLocaleString() },
-      { label: 'Total Payment', value: '₹' + Math.round(total).toLocaleString() },
+      { label: 'Total Interest', value: '₹' + Math.round(interest).toLocaleString('en-IN') },
+      { label: 'Total Payment', value: '₹' + Math.round(total).toLocaleString('en-IN') },
       { label: 'Interest Ratio', value: ((interest / (total || 1)) * 100).toFixed(1) + '%' },
     ]
   };
@@ -442,10 +466,10 @@ export const calcCarLoan: CalcFunction = (v) => {
   const emi = r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
   const total = emi * n, interest = total - P;
   return {
-    main: { label: 'Monthly EMI', value: '₹' + Math.round(emi).toLocaleString() },
+    main: { label: 'Monthly EMI', value: '₹' + Math.round(emi).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Interest', value: '₹' + Math.round(interest).toLocaleString() },
-      { label: 'Total Payment', value: '₹' + Math.round(total).toLocaleString() },
+      { label: 'Total Interest', value: '₹' + Math.round(interest).toLocaleString('en-IN') },
+      { label: 'Total Payment', value: '₹' + Math.round(total).toLocaleString('en-IN') },
     ]
   };
 };
@@ -459,9 +483,9 @@ export const calcBreakeven: CalcFunction = (v) => {
   const units = fixed / contrib;
   const revenue = units * price;
   return {
-    main: { label: 'Break-Even Units', value: Math.ceil(units).toLocaleString() },
+    main: { label: 'Break-Even Units', value: Math.ceil(units).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Break-Even Revenue', value: '₹' + Math.round(revenue).toLocaleString() },
+      { label: 'Break-Even Revenue', value: '₹' + Math.round(revenue).toLocaleString('en-IN') },
       { label: 'Contribution Margin', value: '₹' + contrib.toFixed(2) },
       { label: 'Margin Ratio', value: ((contrib / (price || 1)) * 100).toFixed(1) + '%' },
     ]
@@ -475,10 +499,10 @@ export const calcInflation: CalcFunction = (v) => {
   const future = amount * Math.pow(1 + rate / 100, years);
   const realValue = amount / Math.pow(1 + rate / 100, years);
   return {
-    main: { label: 'Future Cost (same goods)', value: '₹' + Math.round(future).toLocaleString() },
+    main: { label: 'Future Cost (same goods)', value: '₹' + Math.round(future).toLocaleString('en-IN') },
     secondary: [
-      { label: "Real Purchasing Power (in today's ₹)", value: '₹' + Math.round(realValue).toLocaleString() },
-      { label: 'Amount Required Extra', value: '₹' + Math.round(future - amount).toLocaleString() },
+      { label: "Real Purchasing Power (in today's ₹)", value: '₹' + Math.round(realValue).toLocaleString('en-IN') },
+      { label: 'Amount Required Extra', value: '₹' + Math.round(future - amount).toLocaleString('en-IN') },
       { label: 'Purchasing Power Erosion', value: ((1 - realValue / (amount || 1)) * 100).toFixed(1) + '%' },
       { label: 'Effective Annual Erosion', value: rate + '% p.a.' },
     ]
@@ -499,8 +523,8 @@ export const calcSWP: CalcFunction = (v) => {
   return {
     main: { label: 'Corpus Lasts', value: isFinite(months) ? `${years}y ${remMonths}m` : 'Forever (withdrawal <= returns) [OK]' },
     secondary: [
-      { label: 'Total Withdrawn', value: '₹' + Math.round(totalWithdrawn).toLocaleString() },
-      { label: 'Monthly Income', value: '₹' + W.toLocaleString() },
+      { label: 'Total Withdrawn', value: '₹' + Math.round(totalWithdrawn).toLocaleString('en-IN') },
+      { label: 'Monthly Income', value: '₹' + W.toLocaleString('en-IN') },
       { label: 'Months', value: isFinite(months) ? Math.floor(months) + ' months' : 'Indefinite' }
     ]
   };
@@ -513,9 +537,9 @@ export const calcLumpsum: CalcFunction = (v) => {
   const fv = amount * Math.pow(1 + rate / 100, years);
   const gain = fv - amount;
   return {
-    main: { label: 'Future Value', value: '₹' + Math.round(fv).toLocaleString() },
+    main: { label: 'Future Value', value: '₹' + Math.round(fv).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Gain', value: '₹' + Math.round(gain).toLocaleString(), pos: true },
+      { label: 'Total Gain', value: '₹' + Math.round(gain).toLocaleString('en-IN'), pos: true },
       { label: 'Return %', value: ((gain / (amount || 1)) * 100).toFixed(1) + '%', pos: true },
       { label: 'Doubling Time (72 rule)', value: (rate === 0 ? 0 : 72 / rate).toFixed(1) + ' years' },
     ],
@@ -549,13 +573,13 @@ export const calcNPS: CalcFunction = (v) => {
     corpusArr.push(Math.round(fv));
   }
   return {
-    main: { label: 'Estimated Corpus', value: '₹' + Math.round(corpus).toLocaleString() },
+    main: { label: 'Estimated Corpus', value: '₹' + Math.round(corpus).toLocaleString('en-IN') },
     secondary: [
-      { label: `Lumpsum (${Math.round(lumpPct * 100)}%)`, value: '₹' + Math.round(corpus * lumpPct).toLocaleString() },
-      { label: `Annuity (${Math.round(annuityPct * 100)}%)`, value: annuityCorpus > 0 ? '₹' + Math.round(annuityCorpus).toLocaleString() : 'N/A (full withdrawal)' },
-      { label: 'Est. Monthly Pension', value: monthlyPension > 0 ? '₹' + Math.round(monthlyPension).toLocaleString() : 'N/A' },
-      { label: 'Total Invested', value: '₹' + invested.toLocaleString() },
-      { label: 'Wealth Gained', value: '₹' + Math.round(corpus - invested).toLocaleString(), pos: true },
+      { label: `Lumpsum (${Math.round(lumpPct * 100)}%)`, value: '₹' + Math.round(corpus * lumpPct).toLocaleString('en-IN') },
+      { label: `Annuity (${Math.round(annuityPct * 100)}%)`, value: annuityCorpus > 0 ? '₹' + Math.round(annuityCorpus).toLocaleString('en-IN') : 'N/A (full withdrawal)' },
+      { label: 'Est. Monthly Pension', value: monthlyPension > 0 ? '₹' + Math.round(monthlyPension).toLocaleString('en-IN') : 'N/A' },
+      { label: 'Total Invested', value: '₹' + invested.toLocaleString('en-IN') },
+      { label: 'Wealth Gained', value: '₹' + Math.round(corpus - invested).toLocaleString('en-IN'), pos: true },
       { label: 'Tax Benefit (80CCD)', value: 'Up to ₹2L/yr (₹1.5L 80C + ₹50K 80CCD1B)' },
     ],
     chart: {
@@ -590,16 +614,16 @@ export const calcGratuity: CalcFunction = (v) => {
   const leTaxable = Math.max(0, leaveEncash - 2500000);
   const totalPayout = gratuity + leaveEncash;
   return {
-    main: { label: 'Gratuity Amount', value: '₹' + Math.round(gratuity).toLocaleString() },
+    main: { label: 'Gratuity Amount', value: '₹' + Math.round(gratuity).toLocaleString('en-IN') },
     secondary: [
       { label: 'Tax-Free Limit', value: '₹20,00,000' },
-      { label: 'Taxable Gratuity', value: '₹' + Math.round(taxable).toLocaleString() },
+      { label: 'Taxable Gratuity', value: '₹' + Math.round(taxable).toLocaleString('en-IN') },
       { label: 'Formula', value: '(Basic×15×Years)/26' },
-      { label: 'Leave Encashment (' + leaveBalance + ' days)', value: '₹' + Math.round(leaveEncash).toLocaleString() },
+      { label: 'Leave Encashment (' + leaveBalance + ' days)', value: '₹' + Math.round(leaveEncash).toLocaleString('en-IN') },
       { label: 'Leave Tax-Free Limit', value: '₹25,00,000' },
-      { label: 'Taxable Leave Encash', value: '₹' + Math.round(leTaxable).toLocaleString() },
-      { label: 'Total Retirement Payout', value: '₹' + Math.round(totalPayout).toLocaleString(), pos: true },
-      { label: 'Total Taxable', value: '₹' + Math.round(taxable + leTaxable).toLocaleString() }
+      { label: 'Taxable Leave Encash', value: '₹' + Math.round(leTaxable).toLocaleString('en-IN') },
+      { label: 'Total Retirement Payout', value: '₹' + Math.round(totalPayout).toLocaleString('en-IN'), pos: true },
+      { label: 'Total Taxable', value: '₹' + Math.round(taxable + leTaxable).toLocaleString('en-IN') }
     ]
   };
 };
@@ -617,13 +641,13 @@ export const calcHRA: CalcFunction = (v) => {
   const exempt = Math.max(0, Math.min(rule1, rule2, rule3));
   const taxable = annHra - exempt;
   return {
-    main: { label: 'HRA Exemption (Annual)', value: '₹' + Math.round(exempt).toLocaleString() },
+    main: { label: 'HRA Exemption (Annual)', value: '₹' + Math.round(exempt).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Taxable HRA', value: '₹' + Math.round(taxable).toLocaleString() },
-      { label: 'Rule 1 — Actual HRA', value: '₹' + Math.round(rule1).toLocaleString() },
-      { label: 'Rule 2 — Rent minus 10% Basic', value: '₹' + Math.max(0, Math.round(rule2)).toLocaleString() },
-      { label: 'Rule 3 — ' + (isMetro ? '50' : '40') + '% of Basic', value: '₹' + Math.round(rule3).toLocaleString() },
-      { label: 'Exemption = Minimum of 3 rules', value: '₹' + Math.round(exempt).toLocaleString() }
+      { label: 'Taxable HRA', value: '₹' + Math.round(taxable).toLocaleString('en-IN') },
+      { label: 'Rule 1 — Actual HRA', value: '₹' + Math.round(rule1).toLocaleString('en-IN') },
+      { label: 'Rule 2 — Rent minus 10% Basic', value: '₹' + Math.max(0, Math.round(rule2)).toLocaleString('en-IN') },
+      { label: 'Rule 3 — ' + (isMetro ? '50' : '40') + '% of Basic', value: '₹' + Math.round(rule3).toLocaleString('en-IN') },
+      { label: 'Exemption = Minimum of 3 rules', value: '₹' + Math.round(exempt).toLocaleString('en-IN') }
     ]
   };
 };
@@ -638,10 +662,10 @@ export const calcCAGR: CalcFunction = (v) => {
   return {
     main: { label: 'CAGR', value: cagr.toFixed(2) + '%' },
     secondary: [
-      { label: 'Absolute Gain', value: '₹' + absGain.toLocaleString(), pos: true },
+      { label: 'Absolute Gain', value: '₹' + absGain.toLocaleString('en-IN'), pos: true },
       { label: 'Total Return', value: totalRet.toFixed(2) + '%', pos: true },
-      { label: 'Initial Value', value: '₹' + begin.toLocaleString() },
-      { label: 'Final Value', value: '₹' + end.toLocaleString() },
+      { label: 'Initial Value', value: '₹' + begin.toLocaleString('en-IN') },
+      { label: 'Final Value', value: '₹' + end.toLocaleString('en-IN') },
       { label: 'Growth Multiplier', value: (end / begin).toFixed(2) + '×' },
     ]
   };
@@ -669,11 +693,11 @@ export const calcCreditCard: CalcFunction = (v) => {
   const yearsPayoff = Math.floor(months / 12);
   const remMonths = months % 12;
   return {
-    main: { label: 'Total Interest Paid', value: '₹' + Math.round(totalInt).toLocaleString() },
+    main: { label: 'Total Interest Paid', value: '₹' + Math.round(totalInt).toLocaleString('en-IN') },
     secondary: [
       { label: 'Time to Pay Off', value: months < 600 ? `${yearsPayoff}y ${remMonths}m (${months} months)` : '50+ years — consider balance transfer!' },
-      { label: 'Total Amount Paid', value: '₹' + Math.round(totalPaid).toLocaleString() },
-      { label: 'First Monthly Payment', value: '₹' + Math.round(firstPayment).toLocaleString() },
+      { label: 'Total Amount Paid', value: '₹' + Math.round(totalPaid).toLocaleString('en-IN') },
+      { label: 'First Monthly Payment', value: '₹' + Math.round(firstPayment).toLocaleString('en-IN') },
       { label: 'Interest Rate (monthly)', value: (apr / 12).toFixed(2) + '%' },
       { label: 'Interest/Principal Ratio', value: (totalInt / (balance || 1) * 100).toFixed(0) + '% — ' + (totalInt > balance ? 'You pay more in interest than the debt!' : 'Manageable') },
     ]
@@ -689,10 +713,10 @@ export const calcNetWorth: CalcFunction = (v) => {
   const assets = cash + investments + property + other;
   const netWorth = assets - loans;
   return {
-    main: { label: 'Net Worth', value: '₹' + netWorth.toLocaleString() },
+    main: { label: 'Net Worth', value: '₹' + netWorth.toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Assets', value: '₹' + assets.toLocaleString() },
-      { label: 'Total Liabilities', value: '₹' + loans.toLocaleString() },
+      { label: 'Total Assets', value: '₹' + assets.toLocaleString('en-IN') },
+      { label: 'Total Liabilities', value: '₹' + loans.toLocaleString('en-IN') },
       { label: 'Debt-to-Asset Ratio', value: ((loans / (assets || 1)) * 100).toFixed(1) + '%' },
       { label: 'Status', value: netWorth >= 0 ? '✓ Positive' : '[!] Negative' },
     ]
@@ -743,14 +767,14 @@ export const calcEPF: CalcFunction = (v) => {
   }
   const invested = monthlyEPF * years * 12;
   return {
-    main: { label: 'EPF Corpus', value: '₹' + Math.round(balance).toLocaleString() },
+    main: { label: 'EPF Corpus', value: '₹' + Math.round(balance).toLocaleString('en-IN') },
     secondary: [
       { label: 'Employee EPF (12%)', value: '₹' + empContrib.toFixed(0) + '/mo' },
       { label: 'Employer EPF (3.67%+)', value: '₹' + Math.round(empRContrib) + '/mo' },
       { label: 'Employer EPS (8.33%)', value: '₹' + Math.round(epsContrib) + '/mo' + (basic > epsCap ? ' (capped at ₹15K basic)' : '') },
       { label: 'Total EPF Monthly', value: '₹' + Math.round(monthlyEPF) },
-      { label: 'Total Invested in EPF', value: '₹' + Math.round(invested).toLocaleString() },
-      { label: 'Interest Earned', value: '₹' + Math.round(balance - invested).toLocaleString(), pos: true },
+      { label: 'Total Invested in EPF', value: '₹' + Math.round(invested).toLocaleString('en-IN') },
+      { label: 'Interest Earned', value: '₹' + Math.round(balance - invested).toLocaleString('en-IN'), pos: true },
       { label: 'Growth Multiplier', value: (balance / (invested || 1)).toFixed(2) + '×' },
     ],
     chart: {
@@ -817,10 +841,10 @@ export const calcMutualFundReturns: CalcFunction = (v) => {
   const absReturn = (gain / (invested || 1)) * 100;
   const cagr = (Math.pow(sellNav / buyNav, 1 / (years || 1)) - 1) * 100;
   return {
-    main: { label: 'Current Value', value: '₹' + Math.round(current).toLocaleString() },
+    main: { label: 'Current Value', value: '₹' + Math.round(current).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Invested Amount', value: '₹' + Math.round(invested).toLocaleString() },
-      { label: 'Gain', value: '₹' + Math.round(gain).toLocaleString(), pos: gain >= 0 },
+      { label: 'Invested Amount', value: '₹' + Math.round(invested).toLocaleString('en-IN') },
+      { label: 'Gain', value: '₹' + Math.round(gain).toLocaleString('en-IN'), pos: gain >= 0 },
       { label: 'Absolute Return', value: absReturn.toFixed(2) + '%', pos: gain >= 0 },
       { label: 'CAGR', value: cagr.toFixed(2) + '%', pos: gain >= 0 }
     ]
@@ -887,21 +911,21 @@ export const calcTaxRegime: CalcFunction = (v) => {
   const newMarginal = newTaxable > 2400000 ? '30%' : newTaxable > 2000000 ? '25%' : newTaxable > 1600000 ? '20%' : newTaxable > 1200000 ? '15%' : newTaxable > 800000 ? '10%' : newTaxable > 400000 ? '5%' : '0%';
 
   return {
-    main: { label: 'Better Regime', value: saving > 0 ? 'New Regime saves ₹' + Math.round(saving).toLocaleString() : saving < 0 ? 'Old Regime saves ₹' + Math.round(-saving).toLocaleString() : 'Both equal' },
+    main: { label: 'Better Regime', value: saving > 0 ? 'New Regime saves ₹' + Math.round(saving).toLocaleString('en-IN') : saving < 0 ? 'Old Regime saves ₹' + Math.round(-saving).toLocaleString('en-IN') : 'Both equal' },
     secondary: [
-      { label: 'Old Regime Tax', value: '₹' + Math.round(oldT).toLocaleString() },
-      { label: 'Old Taxable Income', value: '₹' + Math.round(oldTaxable).toLocaleString() },
-      { label: 'Old Deductions Used', value: '₹' + Math.round(oldDeductions).toLocaleString() },
+      { label: 'Old Regime Tax', value: '₹' + Math.round(oldT).toLocaleString('en-IN') },
+      { label: 'Old Taxable Income', value: '₹' + Math.round(oldTaxable).toLocaleString('en-IN') },
+      { label: 'Old Deductions Used', value: '₹' + Math.round(oldDeductions).toLocaleString('en-IN') },
       { label: 'Old Effective Rate', value: oldEffRate.toFixed(2) + '%' },
       { label: 'Old Marginal Rate', value: oldMarginal },
-      { label: 'New Regime Tax', value: '₹' + Math.round(newT).toLocaleString() },
-      { label: 'New Taxable Income', value: '₹' + Math.round(newTaxable).toLocaleString() },
+      { label: 'New Regime Tax', value: '₹' + Math.round(newT).toLocaleString('en-IN') },
+      { label: 'New Taxable Income', value: '₹' + Math.round(newTaxable).toLocaleString('en-IN') },
       { label: 'New Effective Rate', value: newEffRate.toFixed(2) + '%' },
       { label: 'New Marginal Rate', value: newMarginal },
-      { label: 'Tax Saving', value: '₹' + Math.round(Math.abs(saving)).toLocaleString() + ' with ' + (saving > 0 ? 'New' : 'Old') + ' Regime', pos: true },
-      { label: 'Monthly Tax (Old)', value: '₹' + Math.round(oldT / 12).toLocaleString() },
-      { label: 'Monthly Tax (New)', value: '₹' + Math.round(newT / 12).toLocaleString() },
-      { label: 'Break-even Income', value: breakEven > 0 ? '₹' + breakEven.toLocaleString() + ' — Old better above this' : 'Old not better up to ₹50L' }
+      { label: 'Tax Saving', value: '₹' + Math.round(Math.abs(saving)).toLocaleString('en-IN') + ' with ' + (saving > 0 ? 'New' : 'Old') + ' Regime', pos: true },
+      { label: 'Monthly Tax (Old)', value: '₹' + Math.round(oldT / 12).toLocaleString('en-IN') },
+      { label: 'Monthly Tax (New)', value: '₹' + Math.round(newT / 12).toLocaleString('en-IN') },
+      { label: 'Break-even Income', value: breakEven > 0 ? '₹' + breakEven.toLocaleString('en-IN') + ' — Old better above this' : 'Old not better up to ₹50L' }
     ],
     chart: { a: Math.round(oldT), b: Math.round(newT), lA: 'Old Regime Tax', lB: 'New Regime Tax' }
   };
@@ -1093,11 +1117,11 @@ export const calcStepUpSIP: CalcFunction = (v) => {
   }
   const gains = fv - totalInvested;
   return {
-    main: { label: 'Future Value', value: '₹' + Math.round(fv).toLocaleString() },
+    main: { label: 'Future Value', value: '₹' + Math.round(fv).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Invested', value: '₹' + Math.round(totalInvested).toLocaleString() },
-      { label: 'Wealth Gained', value: '₹' + Math.round(gains).toLocaleString(), pos: true },
-      { label: 'Final Monthly SIP', value: '₹' + Math.round(monthlySIP).toLocaleString() },
+      { label: 'Total Invested', value: '₹' + Math.round(totalInvested).toLocaleString('en-IN') },
+      { label: 'Wealth Gained', value: '₹' + Math.round(gains).toLocaleString('en-IN'), pos: true },
+      { label: 'Final Monthly SIP', value: '₹' + Math.round(monthlySIP).toLocaleString('en-IN') },
       { label: 'Return Multiple', value: (fv / (totalInvested || 1)).toFixed(2) + '×' },
     ],
     chart: { a: Math.round(totalInvested), b: Math.round(gains), lA: 'Invested', lB: 'Gains' }
@@ -1114,12 +1138,12 @@ export const calcSavingsGoal: CalcFunction = (v) => {
   const remaining = Math.max(0, goal - futureCurrentSavings);
   const monthly = remaining > 0 ? (r === 0 ? remaining / n : remaining * r / ((Math.pow(1 + r, n) - 1) * (1 + r))) : 0;
   return {
-    main: { label: 'Monthly Savings Needed', value: '₹' + Math.round(monthly).toLocaleString() },
+    main: { label: 'Monthly Savings Needed', value: '₹' + Math.round(monthly).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Target Amount', value: '₹' + goal.toLocaleString() },
-      { label: 'Future Value of Current Savings', value: '₹' + Math.round(futureCurrentSavings).toLocaleString() },
-      { label: 'Gap to Fill via SIP', value: '₹' + Math.round(remaining).toLocaleString() },
-      { label: 'Total New Investment', value: '₹' + Math.round(monthly * n).toLocaleString() },
+      { label: 'Target Amount', value: '₹' + goal.toLocaleString('en-IN') },
+      { label: 'Future Value of Current Savings', value: '₹' + Math.round(futureCurrentSavings).toLocaleString('en-IN') },
+      { label: 'Gap to Fill via SIP', value: '₹' + Math.round(remaining).toLocaleString('en-IN') },
+      { label: 'Total New Investment', value: '₹' + Math.round(monthly * n).toLocaleString('en-IN') },
       { label: 'Years to Goal', value: years + ' years' }
     ]
   };
@@ -1136,11 +1160,11 @@ export const calcDividendYield: CalcFunction = (v) => {
   return {
     main: { label: 'Dividend Yield', value: yieldVal.toFixed(2) + '%' },
     secondary: [
-      { label: 'Annual Dividend Income', value: '₹' + annualIncome.toLocaleString() },
+      { label: 'Annual Dividend Income', value: '₹' + annualIncome.toLocaleString('en-IN') },
       { label: 'Monthly Income', value: '₹' + (annualIncome / 12).toFixed(0) },
       { label: 'Payout Ratio', value: payout.toFixed(1) + '%' },
-      { label: 'Shares Held', value: shares.toLocaleString() },
-      { label: 'Investment Value', value: '₹' + (price * shares).toLocaleString() }
+      { label: 'Shares Held', value: shares.toLocaleString('en-IN') },
+      { label: 'Investment Value', value: '₹' + (price * shares).toLocaleString('en-IN') }
     ]
   };
 };
@@ -1155,10 +1179,10 @@ export const calcGoldInvestment: CalcFunction = (v) => {
   const profit = currentVal - buyTotal;
   const returns = (profit / (buyTotal || 1)) * 100;
   return {
-    main: { label: 'Current Gold Value', value: '₹' + Math.round(currentVal).toLocaleString() },
+    main: { label: 'Current Gold Value', value: '₹' + Math.round(currentVal).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Buy Cost (incl. making)', value: '₹' + Math.round(buyTotal).toLocaleString() },
-      { label: 'Profit / Loss', value: '₹' + Math.round(profit).toLocaleString(), pos: profit > 0 },
+      { label: 'Total Buy Cost (incl. making)', value: '₹' + Math.round(buyTotal).toLocaleString('en-IN') },
+      { label: 'Profit / Loss', value: '₹' + Math.round(profit).toLocaleString('en-IN'), pos: profit > 0 },
       { label: 'Return', value: returns.toFixed(2) + '%', pos: returns > 0 },
       { label: 'Gold Rate (per gram)', value: '₹' + (currentRate / 10).toFixed(0) }
     ]
@@ -1481,14 +1505,14 @@ export const calcAdvanceTax: CalcFunction = (v) => {
   const q3 = Math.round(net * 0.75) - q1 - q2;
   const q4 = net - q1 - q2 - q3;
   return {
-    main: { label: 'Net Advance Tax Payable', value: '₹' + net.toLocaleString() },
+    main: { label: 'Net Advance Tax Payable', value: '₹' + net.toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Tax (incl. cess)', value: '₹' + totalTax.toLocaleString() },
-      { label: 'Less: TDS', value: '₹' + tds.toLocaleString() },
-      { label: 'Q1 (Jun 15) — 15%', value: '₹' + q1.toLocaleString() },
-      { label: 'Q2 (Sep 15) — 45%', value: '₹' + (q1 + q2).toLocaleString() + ' (pay ₹' + q2.toLocaleString() + ')' },
-      { label: 'Q3 (Dec 15) — 75%', value: '₹' + (q1 + q2 + q3).toLocaleString() + ' (pay ₹' + q3.toLocaleString() + ')' },
-      { label: 'Q4 (Mar 15) — 100%', value: '₹' + net.toLocaleString() + ' (pay ₹' + q4.toLocaleString() + ')' }
+      { label: 'Total Tax (incl. cess)', value: '₹' + totalTax.toLocaleString('en-IN') },
+      { label: 'Less: TDS', value: '₹' + tds.toLocaleString('en-IN') },
+      { label: 'Q1 (Jun 15) — 15%', value: '₹' + q1.toLocaleString('en-IN') },
+      { label: 'Q2 (Sep 15) — 45%', value: '₹' + (q1 + q2).toLocaleString('en-IN') + ' (pay ₹' + q2.toLocaleString('en-IN') + ')' },
+      { label: 'Q3 (Dec 15) — 75%', value: '₹' + (q1 + q2 + q3).toLocaleString('en-IN') + ' (pay ₹' + q3.toLocaleString('en-IN') + ')' },
+      { label: 'Q4 (Mar 15) — 100%', value: '₹' + net.toLocaleString('en-IN') + ' (pay ₹' + q4.toLocaleString('en-IN') + ')' }
     ],
     chart: { labels: ['Q1 (Jun)', 'Q2 (Sep)', 'Q3 (Dec)', 'Q4 (Mar)'], data: [q1, q2, q3, q4] }
   };
@@ -1509,15 +1533,15 @@ export const calcInhandSalary: CalcFunction = (v) => {
   const special = Math.max(0, ctc - basic - hra - pf_er);
   const inhand = ctc - pf_emp - ptax - other_ded;
   return {
-    main: { label: 'Monthly In-Hand Salary', value: '₹' + Math.round(inhand).toLocaleString() },
+    main: { label: 'Monthly In-Hand Salary', value: '₹' + Math.round(inhand).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Basic Salary', value: '₹' + Math.round(basic).toLocaleString() },
-      { label: 'HRA', value: '₹' + Math.round(hra).toLocaleString() },
-      { label: 'PF (Employee)', value: '₹' + Math.round(pf_emp).toLocaleString() },
-      { label: 'PF (Employer)', value: '₹' + Math.round(pf_er).toLocaleString() },
-      { label: 'Professional Tax', value: '₹' + ptax.toLocaleString() },
-      { label: 'Special Allowance', value: '₹' + Math.round(special).toLocaleString() },
-      { label: 'Annual In-Hand', value: '₹' + Math.round(inhand * 12).toLocaleString(), pos: true }
+      { label: 'Basic Salary', value: '₹' + Math.round(basic).toLocaleString('en-IN') },
+      { label: 'HRA', value: '₹' + Math.round(hra).toLocaleString('en-IN') },
+      { label: 'PF (Employee)', value: '₹' + Math.round(pf_emp).toLocaleString('en-IN') },
+      { label: 'PF (Employer)', value: '₹' + Math.round(pf_er).toLocaleString('en-IN') },
+      { label: 'Professional Tax', value: '₹' + ptax.toLocaleString('en-IN') },
+      { label: 'Special Allowance', value: '₹' + Math.round(special).toLocaleString('en-IN') },
+      { label: 'Annual In-Hand', value: '₹' + Math.round(inhand * 12).toLocaleString('en-IN'), pos: true }
     ],
     chart: { labels: ['In-Hand', 'PF (Emp)', 'PF (Er)', 'PT', 'Other Ded'], data: [Math.round(inhand), Math.round(pf_emp), Math.round(pf_er), ptax, other_ded] }
   };
@@ -1542,16 +1566,16 @@ export const calcCtcBreakup: CalcFunction = (v) => {
   const ptax = 200;
   const inhand = grossMonthly - monthlyPF - ptax;
   return {
-    main: { label: 'Monthly In-Hand (est.)', value: '₹' + Math.round(inhand).toLocaleString() },
+    main: { label: 'Monthly In-Hand (est.)', value: '₹' + Math.round(inhand).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Annual CTC', value: '₹' + Math.round(ctc).toLocaleString() },
-      { label: 'Monthly Basic', value: '₹' + Math.round(basic / 12).toLocaleString() },
-      { label: 'Monthly HRA', value: '₹' + Math.round(hra / 12).toLocaleString() },
-      { label: 'Annual Bonus/Variable', value: '₹' + Math.round(bonus).toLocaleString() },
-      { label: 'Employer PF (annual)', value: '₹' + Math.round(pfEr).toLocaleString() },
-      { label: 'Gratuity (annual)', value: '₹' + Math.round(gratAmt).toLocaleString() },
-      { label: 'Medical Insurance', value: '₹' + ins.toLocaleString() },
-      { label: 'Annual In-Hand (approx.)', value: '₹' + Math.round(inhand * 12).toLocaleString(), pos: true }
+      { label: 'Annual CTC', value: '₹' + Math.round(ctc).toLocaleString('en-IN') },
+      { label: 'Monthly Basic', value: '₹' + Math.round(basic / 12).toLocaleString('en-IN') },
+      { label: 'Monthly HRA', value: '₹' + Math.round(hra / 12).toLocaleString('en-IN') },
+      { label: 'Annual Bonus/Variable', value: '₹' + Math.round(bonus).toLocaleString('en-IN') },
+      { label: 'Employer PF (annual)', value: '₹' + Math.round(pfEr).toLocaleString('en-IN') },
+      { label: 'Gratuity (annual)', value: '₹' + Math.round(gratAmt).toLocaleString('en-IN') },
+      { label: 'Medical Insurance', value: '₹' + ins.toLocaleString('en-IN') },
+      { label: 'Annual In-Hand (approx.)', value: '₹' + Math.round(inhand * 12).toLocaleString('en-IN'), pos: true }
     ],
     chart: {
       labels: ['In-Hand', 'PF (Emp+Er)', 'Bonus', 'Gratuity', 'Insurance', 'Tax/PT'],
@@ -1578,13 +1602,13 @@ export const calcSalaryComparison: CalcFunction = (v) => {
   return {
     main: { label: 'CTC Hike', value: hike.toFixed(1) + '%' },
     secondary: [
-      { label: 'Old CTC', value: '₹' + old_ctc.toLocaleString() },
-      { label: 'New CTC', value: '₹' + new_ctc.toLocaleString() },
-      { label: 'Old Monthly (fixed)', value: '₹' + oldMonthly.toLocaleString() },
-      { label: 'New Monthly (fixed)', value: '₹' + newMonthly.toLocaleString() },
+      { label: 'Old CTC', value: '₹' + old_ctc.toLocaleString('en-IN') },
+      { label: 'New CTC', value: '₹' + new_ctc.toLocaleString('en-IN') },
+      { label: 'Old Monthly (fixed)', value: '₹' + oldMonthly.toLocaleString('en-IN') },
+      { label: 'New Monthly (fixed)', value: '₹' + newMonthly.toLocaleString('en-IN') },
       { label: 'Fixed Pay Hike', value: fixedHike.toFixed(1) + '%', pos: fixedHike > 0 },
-      { label: 'Monthly Increase', value: '₹' + (newMonthly - oldMonthly).toLocaleString(), pos: newMonthly > oldMonthly },
-      { label: 'Relocation/Joining Bonus', value: '₹' + relocation.toLocaleString() }
+      { label: 'Monthly Increase', value: '₹' + (newMonthly - oldMonthly).toLocaleString('en-IN'), pos: newMonthly > oldMonthly },
+      { label: 'Relocation/Joining Bonus', value: '₹' + relocation.toLocaleString('en-IN') }
     ],
     chart: {
       labels: ['Old Fixed', 'Old Bonus', 'Old PF', 'New Fixed', 'New Bonus', 'New PF'],
@@ -1607,14 +1631,14 @@ export const calcGoalSIP: CalcFunction = (v) => {
   const totalInvested = Math.round(sip) * n + existing;
   const returns = goal - totalInvested;
   return {
-    main: { label: 'Monthly SIP Required', value: '₹' + Math.round(sip).toLocaleString() },
+    main: { label: 'Monthly SIP Required', value: '₹' + Math.round(sip).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Target Goal', value: '₹' + goal.toLocaleString() },
-      { label: 'Existing Corpus FV', value: '₹' + Math.round(existingFV).toLocaleString() },
-      { label: 'Remaining to Fund', value: '₹' + Math.round(remaining).toLocaleString() },
-      { label: 'Total Investment', value: '₹' + Math.round(totalInvested).toLocaleString() },
-      { label: 'Expected Returns', value: '₹' + Math.round(returns).toLocaleString(), pos: true },
-      { label: 'Daily SIP Equivalent', value: '₹' + Math.round(sip / 30).toLocaleString() + '/day' }
+      { label: 'Target Goal', value: '₹' + goal.toLocaleString('en-IN') },
+      { label: 'Existing Corpus FV', value: '₹' + Math.round(existingFV).toLocaleString('en-IN') },
+      { label: 'Remaining to Fund', value: '₹' + Math.round(remaining).toLocaleString('en-IN') },
+      { label: 'Total Investment', value: '₹' + Math.round(totalInvested).toLocaleString('en-IN') },
+      { label: 'Expected Returns', value: '₹' + Math.round(returns).toLocaleString('en-IN'), pos: true },
+      { label: 'Daily SIP Equivalent', value: '₹' + Math.round(sip / 30).toLocaleString('en-IN') + '/day' }
     ],
     chart: {
       a: Math.round(totalInvested), b: Math.round(Math.max(0, returns)), lA: 'Invested', lB: 'Returns',
@@ -1656,13 +1680,13 @@ export const calcElssReturns: CalcFunction = (v) => {
   const ltcg = Math.max(0, returns - 125000);
   const ltcgTax = Math.round(ltcg * 0.125);
   return {
-    main: { label: 'Maturity Value', value: '₹' + Math.round(fv).toLocaleString() },
+    main: { label: 'Maturity Value', value: '₹' + Math.round(fv).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Total Invested', value: '₹' + invested.toLocaleString() },
-      { label: 'Expected Returns', value: '₹' + Math.round(returns).toLocaleString(), pos: true },
-      { label: 'Annual Tax Saved (80C)', value: '₹' + annualTaxSaved.toLocaleString(), pos: true },
-      { label: 'Total Tax Saved', value: '₹' + totalTaxSaved.toLocaleString(), pos: true },
-      { label: 'LTCG Tax (12.5% above ₹1.25L)', value: '₹' + ltcgTax.toLocaleString() },
+      { label: 'Total Invested', value: '₹' + invested.toLocaleString('en-IN') },
+      { label: 'Expected Returns', value: '₹' + Math.round(returns).toLocaleString('en-IN'), pos: true },
+      { label: 'Annual Tax Saved (80C)', value: '₹' + annualTaxSaved.toLocaleString('en-IN'), pos: true },
+      { label: 'Total Tax Saved', value: '₹' + totalTaxSaved.toLocaleString('en-IN'), pos: true },
+      { label: 'LTCG Tax (12.5% above ₹1.25L)', value: '₹' + ltcgTax.toLocaleString('en-IN') },
       { label: 'Effective Return (with tax benefit)', value: ((fv + totalTaxSaved - invested) / (invested || 1) * 100).toFixed(1) + '%', pos: true },
       { label: 'Lock-in Period', value: '3 years (shortest in 80C)' }
     ],
@@ -1762,15 +1786,15 @@ export const calcAPY: CalcFunction = (v) => {
   const corpusMultiplier: Record<number, number> = { 1000: 1.7, 2000: 3.4, 3000: 5.1, 4000: 6.8, 5000: 8.5 };
   const corpus = (corpusMultiplier[pensionAmt] || 1.7) * 100000;
   return {
-    main: { label: 'Monthly Contribution', value: '₹' + contribution.toLocaleString() },
+    main: { label: 'Monthly Contribution', value: '₹' + contribution.toLocaleString('en-IN') },
     secondary: [
-      { label: 'Desired Pension', value: '₹' + pensionAmt.toLocaleString() + '/month' },
+      { label: 'Desired Pension', value: '₹' + pensionAmt.toLocaleString('en-IN') + '/month' },
       { label: 'Years of Contribution', value: String(yearsToContribute) + ' years' },
-      { label: 'Total Contribution', value: '₹' + totalContrib.toLocaleString() },
-      { label: 'Corpus at 60', value: '₹' + corpus.toLocaleString() },
+      { label: 'Total Contribution', value: '₹' + totalContrib.toLocaleString('en-IN') },
+      { label: 'Corpus at 60', value: '₹' + corpus.toLocaleString('en-IN') },
       { label: 'Pension Starts at', value: 'Age 60' },
       { label: 'Spouse gets pension', value: 'Yes, after subscriber' },
-      { label: 'Nominee gets corpus', value: '₹' + corpus.toLocaleString() }
+      { label: 'Nominee gets corpus', value: '₹' + corpus.toLocaleString('en-IN') }
     ]
   };
 };
@@ -1841,15 +1865,15 @@ export const calcTaxSaving: CalcFunction = (v) => {
   const remaining80c = Math.max(0, 150000 - epf - ppf - elss - lic);
   const remaining80ccd = Math.max(0, 50000 - nps80ccd);
   return {
-    main: { label: 'Total Tax Saved', value: '₹' + taxSaved.toLocaleString() },
+    main: { label: 'Total Tax Saved', value: '₹' + taxSaved.toLocaleString('en-IN') },
     secondary: [
-      { label: '80C Used / Limit', value: '₹' + sec80c.toLocaleString() + ' / ₹1,50,000' },
-      { label: '80CCD(1B) — NPS', value: '₹' + sec80ccd.toLocaleString() + ' / ₹50,000' },
-      { label: '80D — Medical', value: '₹' + sec80d.toLocaleString() + ' / ₹75,000' },
-      { label: '24B — Home Loan Interest', value: '₹' + sec24b.toLocaleString() + ' / ₹2,00,000' },
-      { label: 'Total Deductions', value: '₹' + totalDeductions.toLocaleString() },
-      { label: 'Remaining 80C room', value: '₹' + remaining80c.toLocaleString() },
-      { label: 'Remaining NPS room', value: '₹' + remaining80ccd.toLocaleString() },
+      { label: '80C Used / Limit', value: '₹' + sec80c.toLocaleString('en-IN') + ' / ₹1,50,000' },
+      { label: '80CCD(1B) — NPS', value: '₹' + sec80ccd.toLocaleString('en-IN') + ' / ₹50,000' },
+      { label: '80D — Medical', value: '₹' + sec80d.toLocaleString('en-IN') + ' / ₹75,000' },
+      { label: '24B — Home Loan Interest', value: '₹' + sec24b.toLocaleString('en-IN') + ' / ₹2,00,000' },
+      { label: 'Total Deductions', value: '₹' + totalDeductions.toLocaleString('en-IN') },
+      { label: 'Remaining 80C room', value: '₹' + remaining80c.toLocaleString('en-IN') },
+      { label: 'Remaining NPS room', value: '₹' + remaining80ccd.toLocaleString('en-IN') },
       { label: 'Effective Tax Rate Reduction', value: (totalDeductions / income * 100).toFixed(1) + '%' }
     ],
     chart: { labels: ['80C', '80CCD(1B)', '80D', '24B'], data: [sec80c, sec80ccd, sec80d, sec24b] }
@@ -2405,7 +2429,7 @@ export const calcForexPip: CalcFunction = (v) => {
   const standardLots = (positionSize / 100000).toFixed(2);
   const miniLots = (positionSize / 10000).toFixed(2);
   return {
-    main: { label: 'Position Size', value: positionSize.toLocaleString() + ' units' },
+    main: { label: 'Position Size', value: positionSize.toLocaleString('en-IN') + ' units' },
     secondary: [
       { label: 'Standard Lots', value: standardLots },
       { label: 'Mini Lots', value: miniLots },
@@ -2507,8 +2531,8 @@ export const calcMonteCarlo: CalcFunction = (v) => {
   return {
     main: { label: 'Success Rate', value: rate.toFixed(1) + '%' },
     secondary: [
-      { label: 'Simulations Run', value: sims.toLocaleString() },
-      { label: 'Scenarios Survived', value: success.toLocaleString() + ' / ' + sims.toLocaleString() },
+      { label: 'Simulations Run', value: sims.toLocaleString('en-IN') },
+      { label: 'Scenarios Survived', value: success.toLocaleString('en-IN') + ' / ' + sims.toLocaleString('en-IN') },
       { label: 'Median Final Balance', value: '₹' + Math.round(median).toLocaleString('en-IN') },
       { label: '10th Percentile (worst case)', value: '₹' + Math.round(p10).toLocaleString('en-IN') },
       { label: '90th Percentile (best case)', value: '₹' + Math.round(p90).toLocaleString('en-IN') },
@@ -2567,8 +2591,8 @@ export const calcBusinessLoan: CalcFunction = (v) => {
 
   let balance = loanAmt_bl;
   let totPrin = 0, totInt = 0;
-  let currentRevenue = annualRevenue;
-  let currentExpenses = operatingExpenses;
+  const currentRevenue = annualRevenue;
+  const currentExpenses = operatingExpenses;
 
   for (let yr = 1; yr <= years; yr++) {
     const monthsThisYear = Math.min(12, tenure_bl - (yr - 1) * 12);
@@ -3192,13 +3216,13 @@ export const calcEmiVsTenure: CalcFunction = (v) => {
   const intDiff = interest2 - interest1;
 
   return {
-    main: { label: 'EMI Difference', value: '₹' + Math.round(Math.abs(emiDiff)).toLocaleString() + '/mo' },
+    main: { label: 'EMI Difference', value: '₹' + Math.round(Math.abs(emiDiff)).toLocaleString('en-IN') + '/mo' },
     secondary: [
-      { label: `EMI (${t1} months)`, value: '₹' + Math.round(emi1).toLocaleString() },
-      { label: `EMI (${t2} months)`, value: '₹' + Math.round(emi2).toLocaleString() },
-      { label: `Total Interest (${t1}mo)`, value: '₹' + Math.round(interest1).toLocaleString() },
-      { label: `Total Interest (${t2}mo)`, value: '₹' + Math.round(interest2).toLocaleString() },
-      { label: 'Extra Interest (longer tenure)', value: '₹' + Math.round(intDiff).toLocaleString(), neg: intDiff > 0 },
+      { label: `EMI (${t1} months)`, value: '₹' + Math.round(emi1).toLocaleString('en-IN') },
+      { label: `EMI (${t2} months)`, value: '₹' + Math.round(emi2).toLocaleString('en-IN') },
+      { label: `Total Interest (${t1}mo)`, value: '₹' + Math.round(interest1).toLocaleString('en-IN') },
+      { label: `Total Interest (${t2}mo)`, value: '₹' + Math.round(interest2).toLocaleString('en-IN') },
+      { label: 'Extra Interest (longer tenure)', value: '₹' + Math.round(intDiff).toLocaleString('en-IN'), neg: intDiff > 0 },
       { label: 'Recommendation', value: emiDiff > emi2 * 0.2 ? 'Longer tenure saves monthly cash flow' : 'Shorter tenure saves significant interest' },
     ],
     chart: { a: Math.round(interest1), b: Math.round(interest2), lA: `Interest (${t1}mo)`, lB: `Interest (${t2}mo)` }
@@ -3247,15 +3271,15 @@ export const calcPostOfficeMIS: CalcFunction = (v) => {
   const fdReturn = amount * Math.pow(1 + 0.065 / 4, 4 * tenure) - amount;
 
   return {
-    main: { label: 'Monthly Income', value: '₹' + monthlyIncome.toLocaleString() },
+    main: { label: 'Monthly Income', value: '₹' + monthlyIncome.toLocaleString('en-IN') },
     secondary: [
-      { label: 'Investment', value: '₹' + amount.toLocaleString() },
+      { label: 'Investment', value: '₹' + amount.toLocaleString('en-IN') },
       { label: 'Interest Rate', value: rate + '% p.a.' },
-      { label: 'Annual Income', value: '₹' + annualIncome.toLocaleString() },
-      { label: 'Total Interest (5 years)', value: '₹' + totalInterest.toLocaleString(), pos: true },
-      { label: 'Maturity Value (principal back)', value: '₹' + maturityAmount.toLocaleString() },
-      { label: 'Total Received', value: '₹' + totalReceived.toLocaleString() },
-      { label: 'vs FD (6.5%, quarterly)', value: totalInterest > fdReturn ? 'MIS earns more ✓' : 'FD earns ₹' + Math.round(fdReturn - totalInterest).toLocaleString() + ' more' },
+      { label: 'Annual Income', value: '₹' + annualIncome.toLocaleString('en-IN') },
+      { label: 'Total Interest (5 years)', value: '₹' + totalInterest.toLocaleString('en-IN'), pos: true },
+      { label: 'Maturity Value (principal back)', value: '₹' + maturityAmount.toLocaleString('en-IN') },
+      { label: 'Total Received', value: '₹' + totalReceived.toLocaleString('en-IN') },
+      { label: 'vs FD (6.5%, quarterly)', value: totalInterest > fdReturn ? 'MIS earns more ✓' : 'FD earns ₹' + Math.round(fdReturn - totalInterest).toLocaleString('en-IN') + ' more' },
       { label: 'Max Investment', value: '₹9 Lakh (single) / ₹15 Lakh (joint)' },
     ],
     chart: { a: amount, b: totalInterest, lA: 'Principal', lB: 'Interest Earned' }
@@ -3288,16 +3312,16 @@ export const calcCryptoProfit: CalcFunction = (v) => {
   const netAfterTax = profit - taxIndia;
 
   return {
-    main: { label: profit >= 0 ? 'Net Profit' : 'Net Loss', value: '₹' + Math.round(Math.abs(profit)).toLocaleString() },
+    main: { label: profit >= 0 ? 'Net Profit' : 'Net Loss', value: '₹' + Math.round(Math.abs(profit)).toLocaleString('en-IN') },
     secondary: [
       { label: 'ROI', value: roi.toFixed(2) + '%', pos: profit >= 0, neg: profit < 0 },
-      { label: 'Total Invested (with fee)', value: '₹' + Math.round(totalCost).toLocaleString() },
-      { label: 'Net Proceeds (after fee)', value: '₹' + Math.round(netProceeds).toLocaleString() },
-      { label: 'Total Exchange Fees', value: '₹' + Math.round(totalFees).toLocaleString() },
+      { label: 'Total Invested (with fee)', value: '₹' + Math.round(totalCost).toLocaleString('en-IN') },
+      { label: 'Net Proceeds (after fee)', value: '₹' + Math.round(netProceeds).toLocaleString('en-IN') },
+      { label: 'Total Exchange Fees', value: '₹' + Math.round(totalFees).toLocaleString('en-IN') },
       { label: 'Break-even Sell Price', value: '₹' + breakEvenPrice.toFixed(2) },
-      { label: 'India Tax (30% flat)', value: profit > 0 ? '₹' + Math.round(taxIndia).toLocaleString() : 'No loss offset allowed' },
-      { label: 'TDS (1% on sell)', value: '₹' + Math.round(tds).toLocaleString() },
-      { label: 'Net After Tax (India)', value: profit > 0 ? '₹' + Math.round(netAfterTax).toLocaleString() : '₹' + Math.round(profit).toLocaleString() },
+      { label: 'India Tax (30% flat)', value: profit > 0 ? '₹' + Math.round(taxIndia).toLocaleString('en-IN') : 'No loss offset allowed' },
+      { label: 'TDS (1% on sell)', value: '₹' + Math.round(tds).toLocaleString('en-IN') },
+      { label: 'Net After Tax (India)', value: profit > 0 ? '₹' + Math.round(netAfterTax).toLocaleString('en-IN') : '₹' + Math.round(profit).toLocaleString('en-IN') },
     ],
     chart: { a: Math.round(Math.abs(profit > 0 ? profit : 0)), b: Math.round(totalFees + taxIndia), lA: 'Net Profit', lB: 'Fees + Tax' }
   };
@@ -3328,15 +3352,15 @@ export const calcFlatVsReducing: CalcFunction = (v) => {
   const saving = flatTotal - reducingTotal;
 
   return {
-    main: { label: 'EMI Comparison', value: saving > 0 ? 'Reducing rate saves ₹' + Math.round(saving).toLocaleString() : 'Flat rate saves ₹' + Math.round(-saving).toLocaleString() },
+    main: { label: 'EMI Comparison', value: saving > 0 ? 'Reducing rate saves ₹' + Math.round(saving).toLocaleString('en-IN') : 'Flat rate saves ₹' + Math.round(-saving).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Flat Rate EMI', value: '₹' + Math.round(flatEmi).toLocaleString() },
-      { label: 'Reducing Rate EMI', value: '₹' + Math.round(reducingEmi).toLocaleString() },
-      { label: 'Flat Rate Total Interest', value: '₹' + Math.round(flatInterest).toLocaleString() },
-      { label: 'Reducing Rate Total Interest', value: '₹' + Math.round(reducingInterest).toLocaleString() },
+      { label: 'Flat Rate EMI', value: '₹' + Math.round(flatEmi).toLocaleString('en-IN') },
+      { label: 'Reducing Rate EMI', value: '₹' + Math.round(reducingEmi).toLocaleString('en-IN') },
+      { label: 'Flat Rate Total Interest', value: '₹' + Math.round(flatInterest).toLocaleString('en-IN') },
+      { label: 'Reducing Rate Total Interest', value: '₹' + Math.round(reducingInterest).toLocaleString('en-IN') },
       { label: `Flat ${flatRate}% ≈ Reducing ${effectiveFlat.toFixed(1)}%`, value: 'Flat rates are deceptively lower!' },
       { label: 'Better Option', value: reducingInterest < flatInterest ? 'Reducing balance ✓' : 'Flat rate ✓', pos: true },
-      { label: 'Total Saved', value: '₹' + Math.round(Math.abs(saving)).toLocaleString(), pos: true },
+      { label: 'Total Saved', value: '₹' + Math.round(Math.abs(saving)).toLocaleString('en-IN'), pos: true },
     ],
     chart: { a: Math.round(flatInterest), b: Math.round(reducingInterest), lA: 'Flat Interest', lB: 'Reducing Interest' }
   };

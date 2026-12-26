@@ -154,7 +154,7 @@ export default async function AuthorPage({ params }: PageProps) {
             </div>
             <span style={{ color: 'var(--brd)' }}>|</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: 'var(--txt1)' }}>
-              <span style={{ fontWeight: 700, fontSize: '1.4rem', color: 'var(--p)' }}>268+</span> calculators maintained
+              <span style={{ fontWeight: 700, fontSize: '1.4rem', color: 'var(--p)' }}>319</span> calculators maintained
             </div>
             <span style={{ color: 'var(--brd)' }}>|</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: 'var(--txt1)' }}>

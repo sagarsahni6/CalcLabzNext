@@ -34,6 +34,13 @@ export const clientEnv = {
   /** Google AdSense publisher ID */
   ADSENSE_ID: process.env.NEXT_PUBLIC_ADSENSE_ID || 'ca-pub-3010631666598300',
 
+  /**
+   * Manual AdSense ad-unit slot ID (from the AdSense dashboard).
+   * Empty (default) = no manual units are rendered at all — never invent a
+   * slot ID. Set NEXT_PUBLIC_ADSENSE_SLOT in Vercel to enable units.
+   */
+  ADSENSE_SLOT: process.env.NEXT_PUBLIC_ADSENSE_SLOT || '',
+
   /** Base URL for canonical links and OG tags */
   BASE_URL: process.env.NEXT_PUBLIC_BASE_URL || 'https://calclabz.com',
 } as const;

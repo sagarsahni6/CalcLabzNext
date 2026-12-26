@@ -3,7 +3,6 @@ import { DB, getCalcsByCategory, getSlugForId } from '@/data/calculator-db';
 import { CATEGORY_META, CalculatorCategory } from '@/types/calculator';
 import Icon from '@/components/ui/Icon';
 import RecentlyUsed from '@/components/home/RecentlyUsed';
-import AnimatedHeroText from '@/components/home/AnimatedHeroText';
 import CountUpValue from '@/components/ui/CountUpValue';
 import JsonLd from '@/components/seo/JsonLd';
 import { getHomePageSchema } from '@/lib/seo/schema';
@@ -29,7 +28,7 @@ export default function HomePage() {
           <div className="hero-text">
             <h1>Trusted tools for<br /><span className="hero-accent">real decisions</span></h1>
             <p>
-              Access over 300+ precision calculators designed for professionals. From
+              Access 319 precision calculators designed for professionals. From
               complex financial modeling to everyday unit conversions, we provide the
               clarity you need.
             </p>
@@ -252,7 +251,7 @@ export default function HomePage() {
               <Icon name="fa-calculator" style={{ width: '24px', height: '24px' }} />
             </div>
             <div className="testimonial-name" style={{ fontSize: '2rem', fontWeight: 800 }}>
-              <CountUpValue value="268+" />
+              <CountUpValue value={Object.keys(DB).length} />
             </div>
             <div className="testimonial-role">Free Calculators</div>
             <p className="testimonial-text" style={{ fontSize: '0.85rem', marginTop: '8px' }}>
@@ -265,11 +264,11 @@ export default function HomePage() {
               <Icon name="fa-border-all" style={{ width: '24px', height: '24px' }} />
             </div>
             <div className="testimonial-name" style={{ fontSize: '2rem', fontWeight: 800 }}>
-              <CountUpValue value={10} />
+              <CountUpValue value={categories.length} />
             </div>
             <div className="testimonial-role">Categories</div>
             <p className="testimonial-text" style={{ fontSize: '0.85rem', marginTop: '8px' }}>
-              Organized across 10 well-defined categories with dedicated hub pages and easy navigation.
+              Organized across 11 well-defined categories with dedicated hub pages and easy navigation.
             </p>
           </div>
 
@@ -278,7 +277,7 @@ export default function HomePage() {
               <Icon name="fa-book-open" style={{ width: '24px', height: '24px' }} />
             </div>
             <div className="testimonial-name" style={{ fontSize: '2rem', fontWeight: 800 }}>
-              <CountUpValue value="126+" />
+              <CountUpValue value={126} />
             </div>
             <div className="testimonial-role">In-Depth Guides</div>
             <p className="testimonial-text" style={{ fontSize: '0.85rem', marginTop: '8px' }}>

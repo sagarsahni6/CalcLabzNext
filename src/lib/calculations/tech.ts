@@ -91,12 +91,12 @@ export function calcWordCounter(v: Record<string, number | string>): CalculatorR
   const speakingTimeMin = Math.ceil(words / 130);
 
   return {
-    main: { label: 'Word Count', value: words.toLocaleString() },
+    main: { label: 'Word Count', value: words.toLocaleString('en-IN') },
     secondary: [
-      { label: 'Characters (with spaces)', value: chars.toLocaleString() },
-      { label: 'Characters (no spaces)', value: charsNoSpace.toLocaleString() },
-      { label: 'Sentences', value: sentences.toLocaleString() },
-      { label: 'Paragraphs', value: paragraphs.toLocaleString() },
+      { label: 'Characters (with spaces)', value: chars.toLocaleString('en-IN') },
+      { label: 'Characters (no spaces)', value: charsNoSpace.toLocaleString('en-IN') },
+      { label: 'Sentences', value: sentences.toLocaleString('en-IN') },
+      { label: 'Paragraphs', value: paragraphs.toLocaleString('en-IN') },
       { label: 'Reading Time', value: `~${readingTimeMin} min` },
       { label: 'Speaking Time', value: `~${speakingTimeMin} min` },
       { label: 'Avg Words/Sentence', value: sentences > 0 ? (words / sentences).toFixed(1) : '0' },
@@ -150,7 +150,7 @@ export function calcAspectRatio(v: Record<string, number | string>): CalculatorR
       { label: 'Dimensions', value: `${Math.round(w)} × ${Math.round(h)} px` },
       { label: 'Decimal Ratio', value: (w / h).toFixed(4) },
       { label: 'Common Use', value: preset },
-      { label: 'Total Pixels', value: (Math.round(w) * Math.round(h)).toLocaleString() },
+      { label: 'Total Pixels', value: (Math.round(w) * Math.round(h)).toLocaleString('en-IN') },
       { label: 'Megapixels', value: ((w * h) / 1e6).toFixed(2) + ' MP' },
       ...(matchedPlatform ? [{ label: 'Platform Match', value: matchedPlatform.platform, pos: true as const }] : []),
     ],
@@ -270,8 +270,8 @@ export function calcSubnet(v: Record<string, number | string>): CalculatorResult
       { label: 'Broadcast Address', value: toIP(broadcast) },
       { label: 'First Usable Host', value: toIP(firstHost) },
       { label: 'Last Usable Host', value: toIP(lastHost) },
-      { label: 'Usable Hosts', value: usableHosts.toLocaleString() },
-      { label: 'Total Addresses', value: Math.pow(2, 32 - cidr).toLocaleString() },
+      { label: 'Usable Hosts', value: usableHosts.toLocaleString('en-IN') },
+      { label: 'Total Addresses', value: Math.pow(2, 32 - cidr).toLocaleString('en-IN') },
       { label: 'IP Class', value: parts[0] < 128 ? 'A' : parts[0] < 192 ? 'B' : parts[0] < 224 ? 'C' : 'D/E' },
     ],
     chart: { a: usableHosts, b: 2, lA: 'Usable Hosts', lB: 'Reserved (Network + Broadcast)' },
@@ -393,7 +393,7 @@ export function calcJsonFormatter(v: Record<string, number | string>): Calculato
     let keyCount = 0;
     let maxDepth = 0;
     
-    function analyze(obj: any, depth: number) {
+    function analyze(obj: unknown, depth: number) {
       maxDepth = Math.max(maxDepth, depth);
       if (obj && typeof obj === 'object') {
         keyCount += Object.keys(obj).length;
@@ -414,12 +414,12 @@ export function calcJsonFormatter(v: Record<string, number | string>): Calculato
         { label: 'Formatted Output Preview', value: formatted.substring(0, 300) + (formatted.length > 300 ? '...' : '') }
       ]
     };
-  } catch (err: any) {
+  } catch (err) {
     return {
       main: { label: 'Validation Status', value: 'INVALID JSON ✗' },
       secondary: [
-        { label: 'Error Message', value: err.message },
-        { label: 'Error Position', value: String(err.message.match(/position\s+(\d+)/)?.[1] || 'Unknown') },
+        { label: 'Error Message', value: err instanceof Error ? err.message : 'Parse error' },
+        { label: 'Error Position', value: String((err instanceof Error ? err.message : '').match(/position\s+(\d+)/)?.[1] || 'Unknown') },
         { label: 'Input Length', value: jsonInput.length + ' characters' }
       ]
     };

@@ -2875,3 +2875,24 @@ details > summary:focus-visible {
 .skip-link:focus {
   top: 16px;
 }
+
+/* ── Ported UI/UX fixes (2026-12-25): a11y, tap targets, motion, print ── */
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+button,.btn,.consent-btn{min-height:44px}
+.inp-wrap input,.inp-wrap select{min-height:44px;font-size:16px} /* 16px prevents iOS focus zoom */
+.consent-btn{min-width:96px;padding:12px 20px}
+.sticky-result-bar{display:none}
+@media (max-width:768px){
+  .sticky-result-bar{display:flex;position:sticky;bottom:64px;z-index:40;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--bg2);border:1px solid var(--brd);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .sticky-result-label{font-size:.78rem;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.05em}
+  .sticky-result-value{font-size:1.15rem;font-weight:800;color:var(--fg);white-space:nowrap}
+  .btn-row{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media print{
+  header,footer,nav,.sidebar,.mobile-nav,.sticky-result-bar,.consent-show,.btn-row,.ad-slot,#toast{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .results{break-inside:avoid}
+}

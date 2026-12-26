@@ -41,7 +41,7 @@ export const calcSquareRoot: CalcFunction = (v) => {
     secondary: [
       { label: "Square Root (√)", value: n >= 0 ? Math.sqrt(n).toFixed(6) : "NaN" },
       { label: "Cube Root (∛)", value: Math.cbrt(n).toFixed(6) },
-      { label: "n² (squared)", value: (n * n).toLocaleString() }
+      { label: "n² (squared)", value: (n * n).toLocaleString('en-IN') }
     ]
   };
 };
@@ -67,10 +67,10 @@ export const calcFactorial: CalcFunction = (v) => {
   const rf = fact(r);
   const nmrf = fact(n - r);
   return {
-    main: { label: `${n}! Factorial`, value: nf.toLocaleString() },
+    main: { label: `${n}! Factorial`, value: nf.toLocaleString('en-IN') },
     secondary: [
-      { label: `P(${n},${r}) Permutations`, value: (nf / nmrf).toLocaleString() },
-      { label: `C(${n},${r}) Combinations`, value: (nf / (rf * nmrf)).toLocaleString() }
+      { label: `P(${n},${r}) Permutations`, value: (nf / nmrf).toLocaleString('en-IN') },
+      { label: `C(${n},${r}) Combinations`, value: (nf / (rf * nmrf)).toLocaleString('en-IN') }
     ]
   };
 };
@@ -225,11 +225,11 @@ export const calcCombinations: CalcFunction = (v) => {
   const favorable = Number(v.favorable) || 0;
   const prob = favorable / nCr;
   return {
-    main: { label: `C(${n},${r}) Combinations`, value: nCr.toLocaleString() },
+    main: { label: `C(${n},${r}) Combinations`, value: nCr.toLocaleString('en-IN') },
     secondary: [
-      { label: `P(${n},${r}) Permutations`, value: nPr.toLocaleString() },
+      { label: `P(${n},${r}) Permutations`, value: nPr.toLocaleString('en-IN') },
       { label: "Probability", value: isFinite(prob) ? (prob * 100).toFixed(4) + "%" : "0%" },
-      { label: "Odds", value: prob > 0 ? `1 in ${Math.round(1 / prob).toLocaleString()}` : "N/A" }
+      { label: "Odds", value: prob > 0 ? `1 in ${Math.round(1 / prob).toLocaleString('en-IN')}` : "N/A" }
     ]
   };
 };
@@ -247,11 +247,11 @@ export const calcLcmGcd: CalcFunction = (v) => {
     l = lcm(l, c);
   }
   return {
-    main: { label: "LCM", value: l.toLocaleString() },
+    main: { label: "LCM", value: l.toLocaleString('en-IN') },
     secondary: [
-      { label: "GCD / HCF", value: g.toLocaleString() },
-      { label: "LCM × GCD", value: (l * g).toLocaleString() },
-      { label: "Verification (a×b)", value: (a * b).toLocaleString() }
+      { label: "GCD / HCF", value: g.toLocaleString('en-IN') },
+      { label: "LCM × GCD", value: (l * g).toLocaleString('en-IN') },
+      { label: "Verification (a×b)", value: (a * b).toLocaleString('en-IN') }
     ]
   };
 };
@@ -271,7 +271,7 @@ export const calcRomanNumeral: CalcFunction = (v) => {
   return {
     main: { label: "Roman Numeral", value: roman },
     secondary: [
-      { label: "Arabic", value: n.toLocaleString() },
+      { label: "Arabic", value: n.toLocaleString('en-IN') },
       { label: "Binary", value: n.toString(2) },
       { label: "Hex", value: n.toString(16).toUpperCase() }
     ]

@@ -112,7 +112,7 @@ export const calcFluidFlow: CalcFunction = (v) => {
   const flowType = Re < 2300 ? 'Laminar' : Re < 4000 ? 'Transitional' : 'Turbulent';
   const f = Re < 2300 ? 64 / Re : 0.316 * Math.pow(Re, -0.25);
   const pressureDrop = f * (v.pipeLength as number) / ((v.pipeDia as number) / 1000) * (v.density as number) * velocity * velocity / 2;
-  return { main: { label: 'Flow Velocity', value: velocity.toFixed(3) + ' m/s' }, secondary: [{ label: 'Reynolds Number', value: Math.round(Re).toLocaleString() }, { label: 'Flow Type', value: flowType }, { label: 'Friction Factor (f)', value: f.toFixed(6) }, { label: 'Pressure Drop', value: (pressureDrop / 1000).toFixed(2) + ' kPa' }, { label: 'Pipe Cross-Section', value: (area * 1e6).toFixed(1) + ' mm²' }] };
+  return { main: { label: 'Flow Velocity', value: velocity.toFixed(3) + ' m/s' }, secondary: [{ label: 'Reynolds Number', value: Math.round(Re).toLocaleString('en-IN') }, { label: 'Flow Type', value: flowType }, { label: 'Friction Factor (f)', value: f.toFixed(6) }, { label: 'Pressure Drop', value: (pressureDrop / 1000).toFixed(2) + ' kPa' }, { label: 'Pipe Cross-Section', value: (area * 1e6).toFixed(1) + ' mm²' }] };
 };
 
 export const calcSpringForce: CalcFunction = (v) => {
@@ -151,7 +151,7 @@ export const calcAcBtu: CalcFunction = (v) => {
   const totalBTU = Math.round(baseBTU + heightAdj + (floorAdj[v.floorLevel as string] || 0) + (windowAdj[v.windowArea as string] || 0) + occupantAdj);
   const tons = totalBTU / 12000;
   const starRating = tons <= 1.0 ? '1 Ton (3-Star)' : tons <= 1.5 ? '1.5 Ton (3-Star)' : '2 Ton (3-Star)';
-  return { main: { label: 'AC Capacity Needed', value: tons.toFixed(2) + ' Ton' }, secondary: [{ label: 'BTU/hr Required', value: totalBTU.toLocaleString() + ' BTU' }, { label: 'Recommended AC', value: starRating }, { label: 'Room Area', value: areaSqFt + ' sq ft' }, { label: 'Est. Monthly Cost (8hr/day)', value: '₹' + Math.round(tons * 0.746 * 8 * 30 * 8).toLocaleString() + ' (at ₹8/unit)' }] };
+  return { main: { label: 'AC Capacity Needed', value: tons.toFixed(2) + ' Ton' }, secondary: [{ label: 'BTU/hr Required', value: totalBTU.toLocaleString('en-IN') + ' BTU' }, { label: 'Recommended AC', value: starRating }, { label: 'Room Area', value: areaSqFt + ' sq ft' }, { label: 'Est. Monthly Cost (8hr/day)', value: '₹' + Math.round(tons * 0.746 * 8 * 30 * 8).toLocaleString('en-IN') + ' (at ₹8/unit)' }] };
 };
 
 export const calcPipeFlow: CalcFunction = (v) => {
@@ -163,7 +163,7 @@ export const calcPipeFlow: CalcFunction = (v) => {
   const flowType = Re < 2300 ? 'Laminar' : Re < 4000 ? 'Transitional' : 'Turbulent';
   const f = Re < 2300 ? 64 / Re : 0.316 * Math.pow(Re, -0.25);
   const dP = f * ((v.pipeLength as number) / D) * (fp.rho * velocity * velocity / 2);
-  return { main: { label: 'Flow Velocity', value: velocity.toFixed(3) + ' m/s' }, secondary: [{ label: 'Reynolds Number', value: Math.round(Re).toLocaleString() }, { label: 'Flow Regime', value: flowType }, { label: 'Friction Factor', value: f.toFixed(6) }, { label: 'Pressure Drop', value: (dP / 1000).toFixed(2) + ' kPa' }, { label: 'Velocity Status', value: velocity > 2.5 ? '[!] May cause noise' : '[OK] Within limits' }] };
+  return { main: { label: 'Flow Velocity', value: velocity.toFixed(3) + ' m/s' }, secondary: [{ label: 'Reynolds Number', value: Math.round(Re).toLocaleString('en-IN') }, { label: 'Flow Regime', value: flowType }, { label: 'Friction Factor', value: f.toFixed(6) }, { label: 'Pressure Drop', value: (dP / 1000).toFixed(2) + ' kPa' }, { label: 'Velocity Status', value: velocity > 2.5 ? '[!] May cause noise' : '[OK] Within limits' }] };
 };
 
 export const calcThreePhase: CalcFunction = (v) => {
@@ -256,8 +256,8 @@ export const calcResistorDecode: CalcFunction = (v) => {
   return {
     main: { label: 'Resistance Value', value: formattedVal + ' ±' + tolerance + '%' },
     secondary: [
-      { label: 'Minimum Resistance', value: minVal.toLocaleString() + ' Ω' },
-      { label: 'Maximum Resistance', value: maxVal.toLocaleString() + ' Ω' },
+      { label: 'Minimum Resistance', value: minVal.toLocaleString('en-IN') + ' Ω' },
+      { label: 'Maximum Resistance', value: maxVal.toLocaleString('en-IN') + ' Ω' },
       { label: 'Band 1 Color', value: band1 + ` (${val1})` },
       { label: 'Band 2 Color', value: band2 + ` (${val2})` },
       { label: 'Multiplier Color', value: mult + ` (x${multiplier})` },

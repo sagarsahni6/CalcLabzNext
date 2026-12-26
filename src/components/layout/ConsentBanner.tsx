@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Icon from '@/components/ui/Icon';
 
 const CONSENT_KEY = 'calclabz_consent';
+export const CONSENT_EVENT = 'calclabz-consent-changed';
 const GA_ID = 'G-KBNL7BG63K';
 const ADSENSE_ID = 'ca-pub-3010631666598300';
 
@@ -59,6 +60,21 @@ export default function ConsentBanner() {
         // eslint-disable-next-line prefer-rest-params
         w.dataLayer!.push(arguments);
       } as (...args: unknown[]) => void;
+      // Google Consent Mode v2: default denied, then update to granted
+      // only because the user explicitly accepted (scripts load post-accept).
+      w.gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500,
+      });
+      w.gtag('consent', 'update', {
+        ad_storage: 'granted',
+        ad_user_data: 'granted',
+        ad_personalization: 'granted',
+        analytics_storage: 'granted',
+      });
       w.gtag('js', new Date());
       w.gtag('config', GA_ID);
     };
@@ -206,6 +222,7 @@ export default function ConsentBanner() {
     const w = getWin();
     if (w.loadGA) w.loadGA();
     if (w.loadAdSense) w.loadAdSense();
+    window.dispatchEvent(new Event(CONSENT_EVENT));
     setShow(false);
   };
 
@@ -226,12 +243,16 @@ export default function ConsentBanner() {
       document.querySelectorAll('script[data-consent-script]').forEach((el) => el.remove());
       if (w.gtag) {
         try {
-          w.gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied' });
+          w.gtag('consent', 'update', {
+            analytics_storage: 'denied', ad_storage: 'denied',
+            ad_user_data: 'denied', ad_personalization: 'denied',
+          });
         } catch { /* best-effort */ }
       }
       w.dataLayer = [];
       delete w.gtag;
     }
+    window.dispatchEvent(new Event(CONSENT_EVENT));
     setShow(false);
   };
 
@@ -247,7 +268,7 @@ export default function ConsentBanner() {
               <Link href="/privacy" className="consent-link">Privacy Policy</Link>
             </p>
             <div className="consent-actions">
-              <button className="consent-btn consent-accept" data-consent="accept" onClick={handleAccept}>
+              <button className="consent-btn consent-accept" data-consent="accept" autoFocus onClick={handleAccept}>
                 Accept
               </button>
               <button className="consent-btn consent-reject" data-consent="reject" onClick={handleReject}>

@@ -13,7 +13,7 @@ export const calcBMI: CalcFunction = (v) => {
   const asianCat = bmi < 18.5 ? "Underweight" : bmi < 23 ? "Normal" : bmi < 27.5 ? "Overweight" : "Obese";
   const ideal = 22 * h * h;
   const idealLow = 18.5 * h * h;
-  const idealHigh = 24.9 * h * h;
+  const idealHigh = 22.9 * h * h; // Asian healthy upper bound
   const diff = weight - ideal;
   const bmiPrime = bmi / 25;
   const ponderal = weight / (h * h * h);
@@ -29,10 +29,10 @@ export const calcBMI: CalcFunction = (v) => {
   return {
     main: { label: "Your BMI", value: bmi.toFixed(1) },
     secondary: [
+      { label: "Category (Asian/Indian)", value: asianCat },
       { label: "Category (WHO)", value: cat },
-      { label: "Category (Asian)", value: asianCat + (asianCat !== cat ? ' ⚠️' : '') },
       { label: "Ideal Weight (BMI 22)", value: ideal.toFixed(1) + " kg" },
-      { label: "Healthy Range", value: idealLow.toFixed(1) + " – " + idealHigh.toFixed(1) + " kg" },
+      { label: "Healthy Range (Asian 18.5–22.9)", value: idealLow.toFixed(1) + " – " + idealHigh.toFixed(1) + " kg" },
       { label: "Weight to Ideal", value: (diff > 0 ? "+" : "") + diff.toFixed(1) + " kg" + (Math.abs(diff) < 2 ? ' — Great!' : '') },
       { label: "BMI Prime", value: bmiPrime.toFixed(2) + (bmiPrime <= 1 ? " ✓" : " (>1 = overweight)") },
       { label: "Ponderal Index", value: ponderal.toFixed(1) + " kg/m³" },
@@ -51,7 +51,7 @@ export const calcBMI: CalcFunction = (v) => {
         ['Obese Class III', '≥ 40.0', '≥ 37.5', 'Extremely High'],
       ],
       collapsible: true,
-      highlightRows: [bmi < 18.5 ? 0 : bmi < 25 ? 1 : bmi < 30 ? 2 : bmi < 35 ? 3 : bmi < 40 ? 4 : 5],
+      highlightRows: [bmi < 18.5 ? 0 : bmi < 23 ? 1 : bmi < 27.5 ? 2 : bmi < 32.5 ? 3 : bmi < 37.5 ? 4 : 5], // Asian cutoffs
     },
     sensitivity: [{
       variable: 'weight', label: 'Body Weight', unit: 'kg',
@@ -259,8 +259,8 @@ export const calcAge: CalcFunction = (v) => {
   return {
     main: { label: "Your Age", value: `${y}y ${m}m ${d}d` },
     secondary: [
-      { label: "Total Days", value: days.toLocaleString() },
-      { label: "Total Weeks", value: Math.floor(days / 7).toLocaleString() },
+      { label: "Total Days", value: days.toLocaleString('en-IN') },
+      { label: "Total Weeks", value: Math.floor(days / 7).toLocaleString('en-IN') },
       { label: "Total Months", value: (y * 12 + m).toString() },
       { label: "Birthday in", value: daysToB + " days" }
     ]
@@ -741,14 +741,14 @@ export const calcSmokingCost: CalcFunction = (v) => {
     tlInvested.push(Math.round(yearlyCost * ((Math.pow(1.12, y) - 1) / 0.12)));
   }
   return {
-    main: { label: "Annual Smoking Cost", value: "₹" + Math.round(yearlyCost).toLocaleString() },
+    main: { label: "Annual Smoking Cost", value: "₹" + Math.round(yearlyCost).toLocaleString('en-IN') },
     secondary: [
       { label: "Daily Cost", value: "₹" + Math.round(dailyCost).toFixed(0) },
-      { label: "Monthly Cost", value: "₹" + Math.round(monthlyCost).toLocaleString() },
-      { label: "Total Spent in " + yearsSmoked + " years", value: "₹" + Math.round(totalSpent).toLocaleString() },
-      { label: "If invested @12% instead", value: "₹" + Math.round(investedAt12).toLocaleString() },
-      { label: "Money Lost to Smoking", value: "₹" + Math.round(investedAt12 - totalSpent).toLocaleString() + " in returns" },
-      { label: "Cigarettes in " + yearsSmoked + " years", value: Math.round(cigsPerDay * 365 * yearsSmoked).toLocaleString() }
+      { label: "Monthly Cost", value: "₹" + Math.round(monthlyCost).toLocaleString('en-IN') },
+      { label: "Total Spent in " + yearsSmoked + " years", value: "₹" + Math.round(totalSpent).toLocaleString('en-IN') },
+      { label: "If invested @12% instead", value: "₹" + Math.round(investedAt12).toLocaleString('en-IN') },
+      { label: "Money Lost to Smoking", value: "₹" + Math.round(investedAt12 - totalSpent).toLocaleString('en-IN') + " in returns" },
+      { label: "Cigarettes in " + yearsSmoked + " years", value: Math.round(cigsPerDay * 365 * yearsSmoked).toLocaleString('en-IN') }
     ],
     chart: {
       timeline: {
@@ -763,12 +763,12 @@ export const calcSmokingCost: CalcFunction = (v) => {
       title: 'Year-by-Year Cost & Health Recovery After Quitting',
       headers: ['Year', 'Cumulative Spent (₹)', 'If Invested @12% (₹)', 'Health Recovery Milestone'],
       rows: [
-        ['Year 1', Math.round(yearlyCost).toLocaleString(), Math.round(yearlyCost).toLocaleString(), '20 min: BP normalizes, 12 hrs: CO drops'],
-        ['Year 2', Math.round(yearlyCost * 2).toLocaleString(), Math.round(yearlyCost * ((Math.pow(1.12, 2) - 1) / 0.12)).toLocaleString(), 'Heart disease risk halves'],
-        ['Year 5', Math.round(yearlyCost * 5).toLocaleString(), Math.round(yearlyCost * ((Math.pow(1.12, 5) - 1) / 0.12)).toLocaleString(), 'Stroke risk = non-smoker'],
-        ['Year 10', Math.round(yearlyCost * 10).toLocaleString(), Math.round(yearlyCost * ((Math.pow(1.12, 10) - 1) / 0.12)).toLocaleString(), 'Lung cancer risk halves'],
-        ['Year 15', Math.round(yearlyCost * 15).toLocaleString(), Math.round(yearlyCost * ((Math.pow(1.12, 15) - 1) / 0.12)).toLocaleString(), 'Heart risk = non-smoker'],
-        ['Year 20', Math.round(yearlyCost * 20).toLocaleString(), Math.round(yearlyCost * ((Math.pow(1.12, 20) - 1) / 0.12)).toLocaleString(), 'All risks nearly baseline'],
+        ['Year 1', Math.round(yearlyCost).toLocaleString('en-IN'), Math.round(yearlyCost).toLocaleString('en-IN'), '20 min: BP normalizes, 12 hrs: CO drops'],
+        ['Year 2', Math.round(yearlyCost * 2).toLocaleString('en-IN'), Math.round(yearlyCost * ((Math.pow(1.12, 2) - 1) / 0.12)).toLocaleString('en-IN'), 'Heart disease risk halves'],
+        ['Year 5', Math.round(yearlyCost * 5).toLocaleString('en-IN'), Math.round(yearlyCost * ((Math.pow(1.12, 5) - 1) / 0.12)).toLocaleString('en-IN'), 'Stroke risk = non-smoker'],
+        ['Year 10', Math.round(yearlyCost * 10).toLocaleString('en-IN'), Math.round(yearlyCost * ((Math.pow(1.12, 10) - 1) / 0.12)).toLocaleString('en-IN'), 'Lung cancer risk halves'],
+        ['Year 15', Math.round(yearlyCost * 15).toLocaleString('en-IN'), Math.round(yearlyCost * ((Math.pow(1.12, 15) - 1) / 0.12)).toLocaleString('en-IN'), 'Heart risk = non-smoker'],
+        ['Year 20', Math.round(yearlyCost * 20).toLocaleString('en-IN'), Math.round(yearlyCost * ((Math.pow(1.12, 20) - 1) / 0.12)).toLocaleString('en-IN'), 'All risks nearly baseline'],
       ],
       collapsible: true,
     },
@@ -1537,12 +1537,12 @@ export const calcStepCounter: CalcFunction = (v) => {
     main: { label: 'Calories Burned', value: caloriesBurned + ' kcal' },
     secondary: [
       { label: 'Distance', value: distanceKm.toFixed(2) + ' km (' + (distanceKm * 0.6214).toFixed(2) + ' mi)' },
-      { label: 'Steps', value: steps.toLocaleString() },
+      { label: 'Steps', value: steps.toLocaleString('en-IN') },
       { label: 'Active Minutes', value: activeMinutes + ' min' },
       { label: 'Stride Length', value: (strideM * 100).toFixed(1) + ' cm' },
       { label: 'Fat Burned', value: (caloriesBurned / 7700 * 1000).toFixed(1) + ' g' },
       { label: 'Goal Progress', value: steps >= 10000 ? '✓ 10K steps reached!' : Math.round(steps / 100) + '% of 10K goal' },
-      { label: 'Steps/km', value: Math.round(1000 / strideM).toLocaleString() },
+      { label: 'Steps/km', value: Math.round(1000 / strideM).toLocaleString('en-IN') },
     ],
     chart: { a: caloriesBurned, b: Math.max(0, 300 - caloriesBurned), lA: 'Burned', lB: 'To 300 kcal target' }
   };

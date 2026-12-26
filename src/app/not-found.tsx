@@ -6,7 +6,7 @@ import { CATEGORY_META, CalculatorCategory } from '@/types/calculator';
 // SEO metadata for the 404 page — best practice even though Google won't index it
 export const metadata: Metadata = {
   title: '404 — Page Not Found | Calc Labz',
-  description: 'The calculator or page you are looking for does not exist. Browse our 300+ free online calculators by category.',
+  description: 'The calculator or page you are looking for does not exist. Browse our 319 free online calculators by category.',
   robots: {
     index: false,
     follow: true,

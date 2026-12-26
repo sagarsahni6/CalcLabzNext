@@ -23,7 +23,7 @@ export const calcConcrete: CalcFunction = (v) => {
       { label: 'Aggregate', value: aggVol.toFixed(3) + ' m³' },
       { label: 'Water (approx)', value: waterL + ' litres' },
       { label: 'Dry Mix Volume (×1.54)', value: dryVol.toFixed(3) + ' m³' },
-      { label: 'Cement Cost (est. ₹380/bag)', value: '₹' + (cementBags * 380).toLocaleString() },
+      { label: 'Cement Cost (est. ₹380/bag)', value: '₹' + (cementBags * 380).toLocaleString('en-IN') },
     ],
     chart: { labels: ['Cement', 'Sand', 'Aggregate'], data: [Math.round(dryVol * c / total * 100), Math.round(dryVol * s / total * 100), Math.round(dryVol * a / total * 100)] },
     tips: [
@@ -45,14 +45,14 @@ export const calcBricks: CalcFunction = (v) => {
   const mortarVol = Math.max(0, wallVol - netBricks * brickVol);
   const wallArea = (v.length as number) * (v.height as number);
   return {
-    main: { label: 'Bricks Required (incl. 5% wastage)', value: bricks.toLocaleString() },
+    main: { label: 'Bricks Required (incl. 5% wastage)', value: bricks.toLocaleString('en-IN') },
     secondary: [
       { label: 'Wall Area', value: wallArea.toFixed(2) + ' m²' },
       { label: 'Wall Volume', value: wallVol.toFixed(3) + ' m³' },
       { label: 'Mortar Volume (est.)', value: mortarVol.toFixed(4) + ' m³' },
-      { label: 'Net Bricks (without wastage)', value: netBricks.toLocaleString() },
-      { label: 'Wastage Bricks (5%)', value: (bricks - netBricks).toLocaleString() },
-      { label: 'Brick Cost (est. ₹8/brick)', value: '₹' + (bricks * 8).toLocaleString() },
+      { label: 'Net Bricks (without wastage)', value: netBricks.toLocaleString('en-IN') },
+      { label: 'Wastage Bricks (5%)', value: (bricks - netBricks).toLocaleString('en-IN') },
+      { label: 'Brick Cost (est. ₹8/brick)', value: '₹' + (bricks * 8).toLocaleString('en-IN') },
     ],
     chart: { a: netBricks, b: bricks - netBricks, lA: 'Net Bricks', lB: 'Wastage (5%)' },
     tips: [
@@ -105,7 +105,7 @@ export const calcFlooring: CalcFunction = (v) => {
   const boxes = Math.ceil(tilesNeeded / (v.boxQty as number));
   const wastageTiles = tilesNeeded - baseTiles;
   return {
-    main: { label: 'Tiles Required (incl. 10% wastage)', value: tilesNeeded.toLocaleString() },
+    main: { label: 'Tiles Required (incl. 10% wastage)', value: tilesNeeded.toLocaleString('en-IN') },
     secondary: [
       { label: 'Room Area', value: roomArea.toFixed(2) + ' m²' },
       { label: 'Boxes Needed', value: String(boxes) },
@@ -135,8 +135,8 @@ export const calcSteel: CalcFunction = (v) => {
     secondary: [
       { label: 'Weight per Meter', value: weightPerM.toFixed(3) + ' kg/m' },
       { label: 'Per Bar Weight', value: perBarWeight.toFixed(3) + ' kg' },
-      { label: 'Total Length', value: totalLength.toLocaleString() + ' m' },
-      { label: 'Cost (est. ₹65/kg)', value: '₹' + Math.round(totalWeight * 65).toLocaleString() },
+      { label: 'Total Length', value: totalLength.toLocaleString('en-IN') + ' m' },
+      { label: 'Cost (est. ₹65/kg)', value: '₹' + Math.round(totalWeight * 65).toLocaleString('en-IN') },
       { label: 'Formula', value: 'D²/162 kg/m' },
       { label: 'Bar Diameter', value: dia + ' mm' },
     ],
@@ -222,7 +222,7 @@ export const calcPlasterwork: CalcFunction = (v) => {
       { label: 'Dry Mortar Volume', value: vol.toFixed(3) + ' m³' },
       { label: 'Water (approx)', value: waterL + ' litres' },
       { label: 'Mix Ratio', value: (v.ratio as string) || '1:4 (standard)' },
-      { label: 'Cement Cost (est.)', value: '₹' + (bags * 380).toLocaleString() },
+      { label: 'Cement Cost (est.)', value: '₹' + (bags * 380).toLocaleString('en-IN') },
     ],
     chart: { a: Math.round(cVol * 1000), b: Math.round(sVol * 1000), lA: 'Cement', lB: 'Sand' },
     tips: [
@@ -249,11 +249,11 @@ export const calcWaterTank: CalcFunction = (v) => {
     dimStr = side.toFixed(2) + 'm × ' + side.toFixed(2) + 'm × ' + side.toFixed(2) + 'm';
   }
   return {
-    main: { label: 'Tank Capacity Needed', value: total.toLocaleString() + ' L' },
+    main: { label: 'Tank Capacity Needed', value: total.toLocaleString('en-IN') + ' L' },
     secondary: [
       { label: 'In Cubic Meters', value: cu_m.toFixed(3) + ' m³' },
       { label: 'Suggested Dimensions (' + shape + ')', value: dimStr },
-      { label: 'Daily Requirement', value: daily.toLocaleString() + ' L/day' },
+      { label: 'Daily Requirement', value: daily.toLocaleString('en-IN') + ' L/day' },
       { label: 'Standard Tank Size', value: total <= 500 ? '500L' : total <= 1000 ? '1000L' : total <= 2000 ? '2000L' : total <= 5000 ? '5000L' : 'Custom' },
       { label: 'Shape', value: shape },
     ],
@@ -300,11 +300,11 @@ export const calcStampDuty: CalcFunction = (v) => {
   const reg = Math.min(propVal * 0.01, 30000);
   const total = stamp + reg;
   return {
-    main: { label: 'Total Registration Cost', value: '₹' + Math.round(total).toLocaleString() },
+    main: { label: 'Total Registration Cost', value: '₹' + Math.round(total).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Stamp Duty (' + r + '%)', value: '₹' + Math.round(stamp).toLocaleString() },
-      { label: 'Registration Fee (1%)', value: '₹' + Math.round(reg).toLocaleString() },
-      { label: 'Property Value', value: '₹' + propVal.toLocaleString() },
+      { label: 'Stamp Duty (' + r + '%)', value: '₹' + Math.round(stamp).toLocaleString('en-IN') },
+      { label: 'Registration Fee (1%)', value: '₹' + Math.round(reg).toLocaleString('en-IN') },
+      { label: 'Property Value', value: '₹' + propVal.toLocaleString('en-IN') },
       { label: 'State', value: stateName },
       { label: 'Gender Category', value: gKey },
       { label: 'Total as % of Property', value: ((total / propVal) * 100).toFixed(2) + '%' },
@@ -332,12 +332,12 @@ export const calcConstructionCost: CalcFunction = (v) => {
   const misc = base * 0.10;
   const total = base + misc;
   return {
-    main: { label: 'Estimated Construction Cost', value: '₹' + Math.round(total).toLocaleString() },
+    main: { label: 'Estimated Construction Cost', value: '₹' + Math.round(total).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Cost per Sq Ft', value: '₹' + Math.round(costPerSqft).toLocaleString() },
-      { label: 'Base Construction', value: '₹' + Math.round(base).toLocaleString() },
-      { label: 'Miscellaneous (10%)', value: '₹' + Math.round(misc).toLocaleString() },
-      { label: 'Total Area', value: totalArea.toLocaleString() + ' sq ft' },
+      { label: 'Cost per Sq Ft', value: '₹' + Math.round(costPerSqft).toLocaleString('en-IN') },
+      { label: 'Base Construction', value: '₹' + Math.round(base).toLocaleString('en-IN') },
+      { label: 'Miscellaneous (10%)', value: '₹' + Math.round(misc).toLocaleString('en-IN') },
+      { label: 'Total Area', value: totalArea.toLocaleString('en-IN') + ' sq ft' },
       { label: 'Finish Level', value: finishLevel },
       { label: 'City Tier Rate', value: '₹' + baseCost + '/sq ft (base)' },
     ],
@@ -366,12 +366,12 @@ export const calcSolarPanel: CalcFunction = (v) => {
   const panelCount = Math.ceil(kw * 1000 / 400);
   const roofAreaNeeded = panelCount * 2; // ~2 m² per 400W panel
   return {
-    main: { label: 'Annual Savings', value: '₹' + Math.round(annualSaving).toLocaleString() },
+    main: { label: 'Annual Savings', value: '₹' + Math.round(annualSaving).toLocaleString('en-IN') },
     secondary: [
       { label: 'Monthly Generation', value: Math.round(monthlyGen) + ' units' },
-      { label: 'Monthly Bill Savings', value: '₹' + Math.round(monthlySaving).toLocaleString() },
-      { label: 'Govt Subsidy (Surya Ghar)', value: '₹' + subsidy.toLocaleString() },
-      { label: 'Net Cost After Subsidy', value: '₹' + Math.round(netCost).toLocaleString() },
+      { label: 'Monthly Bill Savings', value: '₹' + Math.round(monthlySaving).toLocaleString('en-IN') },
+      { label: 'Govt Subsidy (Surya Ghar)', value: '₹' + subsidy.toLocaleString('en-IN') },
+      { label: 'Net Cost After Subsidy', value: '₹' + Math.round(netCost).toLocaleString('en-IN') },
       { label: 'Payback (with subsidy)', value: paybackWithSubsidy.toFixed(1) + ' years' },
       { label: 'Payback (without subsidy)', value: payback.toFixed(1) + ' years' },
       { label: 'CO₂ Saved per Year', value: co2Saved.toFixed(2) + ' tonnes' },
@@ -401,14 +401,14 @@ export const calcHomeRenovation: CalcFunction = (v) => {
   else if (scope === 'Painting Only') base = { painting: 40, primer: 10, putty: 15, labour: 20, misc: 5 };
   else base = { flooring_material: 100, labour: 40, leveling: 20, skirting: 15, misc: 10 };
   const area = v.area as number;
-  const items = Object.entries(base).map(([k, rate]) => ({ label: k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), value: '₹' + Math.round(area * rate * qm * cm).toLocaleString() }));
+  const items = Object.entries(base).map(([k, rate]) => ({ label: k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), value: '₹' + Math.round(area * rate * qm * cm).toLocaleString('en-IN') }));
   const totalCost = Object.values(base).reduce((s, r) => s + r, 0) * area * qm * cm;
   const timeline = scope === 'Full Renovation' ? '45-60 days' : scope === 'Painting Only' ? '7-10 days' : '15-25 days';
   const chartLabels = Object.keys(base).map(k => k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
   const chartData = Object.values(base).map(rate => Math.round(area * rate * qm * cm));
   return {
-    main: { label: 'Estimated Total Cost', value: '₹' + Math.round(totalCost).toLocaleString() },
-    secondary: [...items, { label: 'Cost per sq ft', value: '₹' + Math.round(totalCost / area).toLocaleString() }, { label: 'Timeline (est.)', value: timeline }],
+    main: { label: 'Estimated Total Cost', value: '₹' + Math.round(totalCost).toLocaleString('en-IN') },
+    secondary: [...items, { label: 'Cost per sq ft', value: '₹' + Math.round(totalCost / area).toLocaleString('en-IN') }, { label: 'Timeline (est.)', value: timeline }],
     chart: { labels: chartLabels.slice(0, 5), data: chartData.slice(0, 5) },
     tips: [
       'Get at least 3 contractor quotes before starting renovation work.',
@@ -437,7 +437,7 @@ export const calcConcreteMix: CalcFunction = (v) => {
       { label: 'Water (est.)', value: waterL + ' litres' },
       { label: 'Dry Volume (×1.54)', value: dryVol.toFixed(3) + ' m³' },
       { label: 'Mix Ratio', value: r.join(' : ') },
-      { label: 'Cement Cost (est.)', value: '₹' + (cementBags * 380).toLocaleString() },
+      { label: 'Cement Cost (est.)', value: '₹' + (cementBags * 380).toLocaleString('en-IN') },
     ],
     chart: { labels: ['Cement', 'Sand', 'Aggregate', 'Water'], data: [Math.round(cementBags * 50), Math.round(sandVol * 1600), Math.round(aggVol * 1450), waterL] },
     tips: [
@@ -492,12 +492,12 @@ export const calcRainwater: CalcFunction = (v) => {
   const pctDemandMet = Math.min(100, (annualCollection / annualDemand) * 100);
   const tankSize = Math.ceil(monthlyAvg * 1.5 / 1000) * 1000;
   return {
-    main: { label: 'Annual Collection', value: Math.round(annualCollection).toLocaleString() + ' litres' },
+    main: { label: 'Annual Collection', value: Math.round(annualCollection).toLocaleString('en-IN') + ' litres' },
     secondary: [
-      { label: 'Monthly Average', value: Math.round(monthlyAvg).toLocaleString() + ' litres' },
+      { label: 'Monthly Average', value: Math.round(monthlyAvg).toLocaleString('en-IN') + ' litres' },
       { label: 'Daily Average', value: Math.round(dailyAvg) + ' litres' },
       { label: '% of Demand Met', value: pctDemandMet.toFixed(1) + '%' },
-      { label: 'Suggested Tank Size', value: tankSize.toLocaleString() + ' litres' },
+      { label: 'Suggested Tank Size', value: tankSize.toLocaleString('en-IN') + ' litres' },
       { label: 'Runoff Coefficient', value: String(coeff) },
       { label: 'Daily Demand', value: dailyDemand + ' litres' },
     ],
@@ -567,7 +567,7 @@ export const calcSepticTank: CalcFunction = (v) => {
   const length = width * 3;
 
   return {
-    main: { label: 'Recommended Capacity', value: Math.round(totalVolumeLiters).toLocaleString() + ' L (' + volM3.toFixed(2) + ' m³)' },
+    main: { label: 'Recommended Capacity', value: Math.round(totalVolumeLiters).toLocaleString('en-IN') + ' L (' + volM3.toFixed(2) + ' m³)' },
     secondary: [
       { label: 'Length (internal)', value: length.toFixed(2) + ' m' },
       { label: 'Width (internal)', value: width.toFixed(2) + ' m' },
@@ -663,14 +663,14 @@ export const calcFenceWall: CalcFunction = (v) => {
   const totalCost = fencingCost + totalPillarCost;
 
   return {
-    main: { label: 'Total Boundary Cost', value: '₹' + Math.round(totalCost).toLocaleString() },
+    main: { label: 'Total Boundary Cost', value: '₹' + Math.round(totalCost).toLocaleString('en-IN') },
     secondary: [
       { label: 'Total Length', value: totalLength + ' m' },
       { label: 'Pillars/Posts Needed', value: pillars + ' nos' },
-      { label: 'Pillar Cost', value: '₹' + Math.round(totalPillarCost).toLocaleString() },
-      { label: 'Fencing Cost', value: '₹' + Math.round(fencingCost).toLocaleString() },
+      { label: 'Pillar Cost', value: '₹' + Math.round(totalPillarCost).toLocaleString('en-IN') },
+      { label: 'Fencing Cost', value: '₹' + Math.round(fencingCost).toLocaleString('en-IN') },
       { label: 'Material', value: mat.label },
-      { label: 'Cost per Running Meter', value: '₹' + Math.round(totalCost / totalLength).toLocaleString() + '/m' },
+      { label: 'Cost per Running Meter', value: '₹' + Math.round(totalCost / totalLength).toLocaleString('en-IN') + '/m' },
     ],
     chart: { a: Math.round(totalPillarCost), b: Math.round(fencingCost), lA: 'Pillars/Posts', lB: 'Fencing Material' },
     tips: [
@@ -700,11 +700,11 @@ export const calcWaterproofing: CalcFunction = (v) => {
   const labourCost = Math.round(area * 25);
 
   return {
-    main: { label: 'Total Waterproofing Cost', value: '₹' + (totalCost + labourCost).toLocaleString() },
+    main: { label: 'Total Waterproofing Cost', value: '₹' + (totalCost + labourCost).toLocaleString('en-IN') },
     secondary: [
       { label: 'Material Quantity', value: m.coveragePerL > 0 ? materialQty + ' litres' : materialQty + ' sq m of sheet' },
-      { label: 'Material Cost', value: '₹' + totalCost.toLocaleString() },
-      { label: 'Labour Cost (est.)', value: '₹' + labourCost.toLocaleString() },
+      { label: 'Material Cost', value: '₹' + totalCost.toLocaleString('en-IN') },
+      { label: 'Labour Cost (est.)', value: '₹' + labourCost.toLocaleString('en-IN') },
       { label: 'Area', value: area + ' m²' },
       { label: 'Method', value: method },
       { label: 'Coats Applied', value: String(coats) },
@@ -739,7 +739,7 @@ export const calcFalseCeiling: CalcFunction = (v) => {
   const totalCost = Math.round(areaSqft * mat.ratePerSqft);
 
   return {
-    main: { label: 'Total False Ceiling Cost', value: '₹' + totalCost.toLocaleString() },
+    main: { label: 'Total False Ceiling Cost', value: '₹' + totalCost.toLocaleString('en-IN') },
     secondary: [
       { label: 'Ceiling Area', value: area.toFixed(2) + ' m² (' + Math.round(areaSqft) + ' sq ft)' },
       { label: 'Material', value: matKey },
@@ -813,14 +813,14 @@ export const calcWindowDoor: CalcFunction = (v) => {
   const totalCost = totalDoorCost + totalWindowCost + glassCost + fittingCost;
 
   return {
-    main: { label: 'Total Doors & Windows Cost', value: '₹' + Math.round(totalCost).toLocaleString() },
+    main: { label: 'Total Doors & Windows Cost', value: '₹' + Math.round(totalCost).toLocaleString('en-IN') },
     secondary: [
-      { label: 'Door Frames + Shutters', value: '₹' + totalDoorCost.toLocaleString() + ' (' + doorCount + ' nos)' },
-      { label: 'Window Frames + Shutters', value: '₹' + totalWindowCost.toLocaleString() + ' (' + windowCount + ' nos)' },
-      { label: 'Glass Cost (est.)', value: '₹' + glassCost.toLocaleString() },
-      { label: 'Hardware & Fittings', value: '₹' + fittingCost.toLocaleString() },
+      { label: 'Door Frames + Shutters', value: '₹' + totalDoorCost.toLocaleString('en-IN') + ' (' + doorCount + ' nos)' },
+      { label: 'Window Frames + Shutters', value: '₹' + totalWindowCost.toLocaleString('en-IN') + ' (' + windowCount + ' nos)' },
+      { label: 'Glass Cost (est.)', value: '₹' + glassCost.toLocaleString('en-IN') },
+      { label: 'Hardware & Fittings', value: '₹' + fittingCost.toLocaleString('en-IN') },
       { label: 'Material Type', value: matType },
-      { label: 'Avg Cost per Opening', value: '₹' + Math.round(totalCost / (doorCount + windowCount)).toLocaleString() },
+      { label: 'Avg Cost per Opening', value: '₹' + Math.round(totalCost / (doorCount + windowCount)).toLocaleString('en-IN') },
     ],
     chart: { labels: ['Door Frames', 'Window Frames', 'Glass', 'Fittings'], data: [totalDoorCost, totalWindowCost, glassCost, fittingCost] },
     tips: [
@@ -889,7 +889,7 @@ export const calcScaffolding: CalcFunction = (v) => {
   const rentalCost = Math.round(scaffoldArea * sc.rentPerDay * duration);
 
   return {
-    main: { label: 'Scaffolding Rental Cost', value: '₹' + rentalCost.toLocaleString() + ' (' + duration + ' days)' },
+    main: { label: 'Scaffolding Rental Cost', value: '₹' + rentalCost.toLocaleString('en-IN') + ' (' + duration + ' days)' },
     secondary: [
       { label: 'Scaffold Area', value: scaffoldArea.toFixed(2) + ' m²' },
       { label: 'Number of Lifts', value: lifts + ' lifts' },
@@ -933,8 +933,8 @@ export const calcCarpetArea: CalcFunction = (v) => {
       { label: 'Common Area (loading)', value: commonArea.toFixed(2) + ' sq ft (' + loadingPct + '%)' },
       { label: 'Wall Area', value: wallArea.toFixed(2) + ' sq ft' },
       { label: 'Balcony Area', value: balconyArea + ' sq ft' },
-      { label: 'Effective Rate (per carpet sq ft)', value: '₹' + effectiveCarpetRate.toLocaleString() },
-      { label: 'Total Cost', value: '₹' + Math.round(superCost).toLocaleString() },
+      { label: 'Effective Rate (per carpet sq ft)', value: '₹' + effectiveCarpetRate.toLocaleString('en-IN') },
+      { label: 'Total Cost', value: '₹' + Math.round(superCost).toLocaleString('en-IN') },
     ],
     chart: { labels: ['Carpet Area', 'Wall Area', 'Common/Loading'], data: [Math.round(carpetArea), Math.round(wallArea), Math.round(commonArea)] },
     tips: [

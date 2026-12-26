@@ -404,10 +404,10 @@ export function getInterpretation(
 
     case 'stepcounter': {
       const steps = Number(values.steps) || 0;
-      if (steps >= 10000) return { severity: 'success', emoji: 'fa-person-walking', title: '10K Goal Reached!', message: `You've hit ${steps.toLocaleString()} steps!`, advice: 'Excellent! 10,000 steps burns ~300-400 kcal. For additional benefits, try incorporating brisk walking intervals (3 min fast, 2 min normal).' };
-      if (steps >= 7000) return { severity: 'info', emoji: 'fa-shoe-prints', title: 'Good Activity', message: `${steps.toLocaleString()} steps — solid effort.`, advice: 'You\'re above the minimum recommended 7,000 steps. Each additional 1,000 steps/day reduces mortality risk by ~15% (up to 10K).' };
-      if (steps >= 4000) return { severity: 'warning', emoji: 'fa-shoe-prints', title: 'Below Target', message: `${steps.toLocaleString()} steps — room for improvement.`, advice: 'Try adding a 15-min walk after each meal. Take stairs, park farther away, and walk during phone calls. Small changes add up.' };
-      return { severity: 'danger', emoji: 'fa-chair', title: 'Sedentary Alert', message: `Only ${steps.toLocaleString()} steps — significantly below target.`, advice: 'Prolonged sitting increases health risks regardless of exercise. Set hourly reminders to stand and walk. Start with 5,000 steps and increase by 500/week.' };
+      if (steps >= 10000) return { severity: 'success', emoji: 'fa-person-walking', title: '10K Goal Reached!', message: `You've hit ${steps.toLocaleString('en-IN')} steps!`, advice: 'Excellent! 10,000 steps burns ~300-400 kcal. For additional benefits, try incorporating brisk walking intervals (3 min fast, 2 min normal).' };
+      if (steps >= 7000) return { severity: 'info', emoji: 'fa-shoe-prints', title: 'Good Activity', message: `${steps.toLocaleString('en-IN')} steps — solid effort.`, advice: 'You\'re above the minimum recommended 7,000 steps. Each additional 1,000 steps/day reduces mortality risk by ~15% (up to 10K).' };
+      if (steps >= 4000) return { severity: 'warning', emoji: 'fa-shoe-prints', title: 'Below Target', message: `${steps.toLocaleString('en-IN')} steps — room for improvement.`, advice: 'Try adding a 15-min walk after each meal. Take stairs, park farther away, and walk during phone calls. Small changes add up.' };
+      return { severity: 'danger', emoji: 'fa-chair', title: 'Sedentary Alert', message: `Only ${steps.toLocaleString('en-IN')} steps — significantly below target.`, advice: 'Prolonged sitting increases health risks regardless of exercise. Set hourly reminders to stand and walk. Start with 5,000 steps and increase by 500/week.' };
     }
 
     case 'menstrualcycle': {
